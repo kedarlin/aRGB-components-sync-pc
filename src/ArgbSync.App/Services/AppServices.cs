@@ -1,4 +1,5 @@
 using ArgbSync.Core;
+using ArgbSync.Core.Gpu;
 using ArgbSync.Core.Lighting;
 using ArgbSync.Core.OpenRgb;
 using ArgbSync.Core.Settings;
@@ -17,7 +18,7 @@ public sealed class AppServices : IDisposable
         var port = int.TryParse(Environment.GetEnvironmentVariable("OPENRGB_PORT"), out var p) ? p : RgbController.DefaultPort;
         Host = new OpenRgbHost(port, OpenRgbHost.DefaultBundledExe, AppPaths.OpenRgbConfigDir);
         Rgb = new RgbController(Settings, port);
-        Engine = new LightingEngine(Rgb, Settings, Host);
+        Engine = new LightingEngine(Rgb, Settings, Host, DirectGpuLights.ForThisPc());
         Vendors = new VendorSoftwareService(Settings);
         Updates = new UpdateService();
     }

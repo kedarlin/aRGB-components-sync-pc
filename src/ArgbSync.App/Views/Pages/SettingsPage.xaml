@@ -52,6 +52,19 @@
             </Grid>
         </ui:Card>
 
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Experimental" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel Margin="0,0,80,0">
+                    <ui:TextBlock Text="Find unlisted graphics cards" />
+                    <ui:TextBlock
+                        Style="{StaticResource Hint}"
+                        Text="Lights ASUS NVIDIA graphics cards that OpenRGB doesn't recognize yet. aRGB Sync first checks the card's lighting chip by only reading from it, and controls it only if the check passes. Turn this off if anything looks wrong." />
+                </StackPanel>
+                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Find unlisted graphics cards" IsChecked="{Binding ExperimentalGpu}" />
+            </Grid>
+        </ui:Card>
+
         <StackPanel Visibility="{Binding Conflicts.HasHidden, Converter={StaticResource BoolToVisibility}}">
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Hidden warnings" />
             <ItemsControl ItemsSource="{Binding Conflicts.Hidden}">

@@ -32,6 +32,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedTheme = Themes.First(t => t.Value == services.Settings.Get(s => s.Theme));
         StartWithWindows = AutoStart.IsEnabled;
         CloseToTray = services.Settings.Get(s => s.CloseToTray);
+        ExperimentalGpu = services.Settings.Get(s => s.ExperimentalGpu);
     }
 
     public ConflictsViewModel Conflicts { get; }
@@ -51,6 +52,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool CloseToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool ExperimentalGpu { get; set; }
 
     public string Version => _services.Updates.CurrentVersion;
 
@@ -84,6 +88,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnCloseToTrayChanged(bool value) => _services.Settings.Update(s => s.CloseToTray = value);
+
+    // Talking to the graphics card happens on the lighting thread; this only flips the switch
+    partial void OnExperimentalGpuChanged(bool value) => _services.Engine.SetExperimentalGpu(value);
 
     private bool UpdateIdle => !UpdateBusy;
 
