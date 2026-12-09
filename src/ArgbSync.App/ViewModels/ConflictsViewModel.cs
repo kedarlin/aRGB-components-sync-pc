@@ -107,7 +107,7 @@ public sealed partial class ConflictItem(VendorStatus status) : ObservableObject
 
     public string Message => status.Paused
         ? status.CanResume ? "It starts again when you restart your PC." : "Open it again whenever you want it back."
-        : "It may override your colors." + (status.NeedsAdmin ? " Pausing it asks for admin permission." : "");
+        : "It drives the same lights, so they can lag, flicker or change back." + (status.NeedsAdmin ? " Pausing it asks for admin permission." : "");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseLabel), nameof(ResumeLabel))]

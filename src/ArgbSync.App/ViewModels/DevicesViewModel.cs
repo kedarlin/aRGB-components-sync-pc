@@ -233,7 +233,7 @@ public sealed partial class ZoneItem : ObservableObject
     public bool CanSelect => Leds > 0;
 
     public string LedsLabel => Leds == 1 ? "1 LED" : $"{Leds} LEDs";
-    public string RangeHint => $"{Min}â€“{Max}";
+    public string RangeHint => $"{Min}–{Max}";
 
     [ObservableProperty]
     public partial bool Selected { get; set; }

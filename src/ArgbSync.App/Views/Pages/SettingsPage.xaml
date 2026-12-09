@@ -67,6 +67,10 @@
 
         <StackPanel Visibility="{Binding Conflicts.HasHidden, Converter={StaticResource BoolToVisibility}}">
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Hidden warnings" />
+            <ui:TextBlock
+                Margin="0,-4,0,8"
+                Style="{StaticResource Hint}"
+                Text="These programs still run and drive the same lights, which can make your lights lag, flicker or change back. Show the warning again to pause one." />
             <ItemsControl ItemsSource="{Binding Conflicts.Hidden}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vendors:VendorSoftware}">

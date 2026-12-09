@@ -103,7 +103,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
         UpdateBusy = true;
-        UpdateStatus = "Checkingâ€¦";
+        UpdateStatus = "Checking…";
         try
         {
             _update = await _services.Updates.CheckAsync();
@@ -130,8 +130,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         UpdateBusy = true;
         try
         {
-            await _services.Updates.DownloadAsync(_update, p => UpdateStatus = $"Downloadingâ€¦ {p}%");
-            UpdateStatus = "Restartingâ€¦";
+            await _services.Updates.DownloadAsync(_update, p => UpdateStatus = $"Downloading… {p}%");
+            UpdateStatus = "Restarting…";
             // OpenRGB runs from the install folder; it must stop before its files are replaced
             App.Current.PrepareForUpdate();
             _services.Updates.ApplyAndRestart(_update);

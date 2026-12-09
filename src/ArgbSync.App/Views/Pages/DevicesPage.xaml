@@ -36,7 +36,7 @@
 
         <StackPanel Visibility="{Binding Loading, Converter={StaticResource BoolToVisibility}}" Orientation="Horizontal" Margin="0,8">
             <ui:ProgressRing Width="20" Height="20" IsIndeterminate="True" />
-            <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Looking for devicesâ€¦" />
+            <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Looking for devices…" />
         </StackPanel>
         <ui:TextBlock
             Margin="0,8"
