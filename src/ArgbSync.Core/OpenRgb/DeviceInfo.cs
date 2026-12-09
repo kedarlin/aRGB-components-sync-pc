@@ -7,7 +7,8 @@ public sealed record ZoneInfo(string Key, string Name, int Leds, int Min, int Ma
     public bool Resizable => Min != Max;
 }
 
-public sealed record DeviceInfo(string Name, string Type, IReadOnlyList<ZoneInfo> Zones);
+/// <param name="Note">Extra context the Devices page shows under the name, or null.</param>
+public sealed record DeviceInfo(string Name, string Type, IReadOnlyList<ZoneInfo> Zones, string? Note = null);
 
 /// <param name="AllSelected">True when the user hasn't picked zones, so every lit zone is used.</param>
 public sealed record DeviceList(IReadOnlyList<DeviceInfo> Devices, bool AllSelected);

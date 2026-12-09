@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using ArgbSync.Core.Audio;
+using ArgbSync.Core.Gpu;
 using ArgbSync.Core.OpenRgb;
 using ArgbSync.Core.Settings;
 using OpenRGB.NET;
@@ -20,6 +21,7 @@ public sealed class LightingEngine : IDisposable
     private readonly RgbController _rgb;
     private readonly SettingsStore _settings;
     private readonly OpenRgbHost? _host;
+    private readonly DirectGpuLights? _gpus;
     private readonly SampleRing _ring = new(BassAnalyzer.FftSize);
     private readonly LoopbackCapture _capture;
     private readonly BassAnalyzer _analyzer = new();
@@ -27,6 +29,7 @@ public sealed class LightingEngine : IDisposable
     private Thread? _thread;
     private volatile bool _stop;
     private volatile bool _forceRepaint = true;
+    private volatile bool _gpuScanNeeded = true;
     private volatile int _brightness;
     private volatile LightingOptions _options;
     private volatile bool _visualizerOn;
@@ -36,11 +39,12 @@ public sealed class LightingEngine : IDisposable
     private long _level; // double bits, read by the UI thread
     private long _retryAt; // Stopwatch timestamp before which painting is paused after an error
 
-    public LightingEngine(RgbController rgb, SettingsStore settings, OpenRgbHost? host)
+    public LightingEngine(RgbController rgb, SettingsStore settings, OpenRgbHost? host, DirectGpuLights? gpus = null)
     {
         _rgb = rgb;
         _settings = settings;
         _host = host;
+        _gpus = gpus;
         _brightness = settings.Get(s => s.Brightness);
         _options = settings.Get(s => s.Lighting);
         _capture = new LoopbackCapture(_ring);
@@ -123,10 +127,29 @@ public sealed class LightingEngine : IDisposable
         return true;
     }
 
+    /// <summary>Turns the experimental graphics card lighting on or off (see <see cref="DirectGpuLights"/>).</summary>
+    public void SetExperimentalGpu(bool on)
+    {
+        _settings.Update(s => s.ExperimentalGpu = on);
+        Invalidate();
+    }
+
+    /// <summary>
+    /// The graphics cards driven directly, for the Devices page. Looks for them again first, so call it
+    /// off the UI thread and after <see cref="RgbController.ListDevices"/> (which tells whether OpenRGB has one).
+    /// </summary>
+    public IReadOnlyList<DeviceInfo> ListGpus()
+    {
+        if (_gpus is null) return [];
+        ScanGpus();
+        return _gpus.Devices;
+    }
+
     /// <summary>Re-reads zones and repaints right away, after the user changes devices.</summary>
     public void Invalidate()
     {
         _forceRepaint = true;
+        _gpuScanNeeded = true;
         Interlocked.Exchange(ref _retryAt, 0);
     }
 
@@ -190,7 +213,7 @@ public sealed class LightingEngine : IDisposable
                 var options = _options;
                 var seconds = clock.Elapsed.TotalSeconds;
                 var intensity = ColorMath.BrightnessFactor(_brightness);
-                _rgb.Paint((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity), force: true);
+                PaintAll((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity), force: true);
             }
             catch (UserFacingException)
             {
@@ -209,7 +232,7 @@ public sealed class LightingEngine : IDisposable
         {
             var force = _forceRepaint;
             _forceRepaint = false;
-            _rgb.Paint(fill, force);
+            if (PaintAll(fill, force) == 0) throw new UserFacingException(_rgb.NothingToPaintReason);
             if (_error is not null || !_connected)
             {
                 _error = null;
@@ -230,6 +253,23 @@ public sealed class LightingEngine : IDisposable
             Interlocked.Exchange(ref _retryAt, Stopwatch.GetTimestamp() + (long)(RetryDelay.TotalSeconds * Stopwatch.Frequency));
             RestartServerIfGone();
         }
+    }
+
+    /// <summary>Paints OpenRGB's zones, then any graphics cards driven directly. Returns how many zones were painted.</summary>
+    private int PaintAll(ZoneFiller fill, bool force)
+    {
+        var painted = _rgb.Paint(fill, force);
+        if (_gpus is null) return painted;
+        // After OpenRGB, so we know whether it already shows a graphics card
+        if (_gpuScanNeeded) ScanGpus();
+        return painted + _gpus.Paint(fill, force);
+    }
+
+    private void ScanGpus()
+    {
+        _gpuScanNeeded = false;
+        if (_settings.Get(s => s.ExperimentalGpu)) _gpus!.Scan(_rgb.HasGpu, _settings.Get(s => s.Targets?.ToHashSet()));
+        else _gpus!.Clear();
     }
 
     /// <summary>If OpenRGB went away (crashed, or the user closed theirs), bring the bundled one up.</summary>

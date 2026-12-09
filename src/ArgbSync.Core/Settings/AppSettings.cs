@@ -52,6 +52,9 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; } = AppTheme.Dark;
 
+    /// <summary>Look for graphics cards OpenRGB doesn't list yet and drive them directly. Off unless the user opts in.</summary>
+    public bool ExperimentalGpu { get; set; }
+
     /// <summary>Vendor software ids whose warning the user dismissed.</summary>
     public List<string> IgnoredSoftware { get; set; } = [];
 

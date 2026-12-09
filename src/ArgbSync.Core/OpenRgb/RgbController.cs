@@ -20,18 +20,30 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
     /// <summary>Resend unchanged colors this often, so lights recover if something else overwrote them.</summary>
     private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(1);
 
+    private static readonly TimeSpan RecheckEmpty = TimeSpan.FromSeconds(3);
+
     private readonly Lock _gate = new();
     private OpenRgbClient? _client;
     private List<Target>? _targets;
+    private long _resolvedAt;
     private volatile bool _deviceListChanged;
 
     public int Port => port;
 
+    /// <summary>True when OpenRGB lists a graphics card, as of the last device fetch.</summary>
+    public bool HasGpu { get; private set; }
+
+    /// <summary>Why <see cref="Paint"/> had nothing to paint, as of the last device fetch.</summary>
+    public string NothingToPaintReason { get; private set; } = NoZonesSelected;
+
+    private const string NoZonesSelected = "No lighting zones selected. Open Devices to pick some or set LED counts.";
+
     /// <summary>
-    /// Paints every target zone. Zones whose colors didn't change since the last frame are skipped,
+    /// Paints every target zone and returns how many there are (0 is not an error here: other
+    /// lights may be picked). Zones whose colors didn't change since the last frame are skipped,
     /// except for a periodic resend. Reconnects once if the connection dropped.
     /// </summary>
-    public void Paint(ZoneFiller fill, bool force = false)
+    public int Paint(ZoneFiller fill, bool force = false)
     {
         lock (_gate)
         {
@@ -44,9 +56,15 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
                         _deviceListChanged = false;
                         _targets = null;
                     }
-                    _targets ??= ResolveTargets();
+                    // Nothing to paint: look again now and then, as OpenRGB may still be detecting devices
+                    if (_targets is { Count: 0 } && Stopwatch.GetElapsedTime(_resolvedAt) > RecheckEmpty) _targets = null;
+                    if (_targets is null)
+                    {
+                        _targets = ResolveTargets();
+                        _resolvedAt = Stopwatch.GetTimestamp();
+                    }
                     PaintTargets(fill, force);
-                    return;
+                    return _targets.Count;
                 }
                 catch (Exception e) when (IsConnectionProblem(e) && attempt == 0)
                 {
@@ -160,8 +178,6 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
     private List<Target> ResolveTargets()
     {
         var devices = FetchDevices();
-        if (devices.Length == 0) throw new UserFacingException("OpenRGB found no RGB devices");
-
         var picked = settings.Get(s => s.Targets?.ToHashSet());
         var targets = new List<Target>();
         foreach (var d in devices)
@@ -172,8 +188,6 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
             Call(() => _client!.SetCustomMode(d.Index));
             targets.AddRange(zones.Select(z => new Target(d.Index, z.Index, (int)z.LedCount)));
         }
-        if (targets.Count == 0)
-            throw new UserFacingException("No lighting zones selected. Open Devices to pick some or set LED counts.");
         return targets;
     }
 
@@ -182,6 +196,8 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
     {
         var client = Connect();
         var devices = Call(client.GetAllControllerData);
+        HasGpu = devices.Any(d => d.Type == DeviceType.Gpu);
+        NothingToPaintReason = devices.Length == 0 ? "OpenRGB found no RGB devices" : NoZonesSelected;
         var sizes = settings.Get(s => new Dictionary<string, int>(s.ZoneSizes));
         var resized = false;
         foreach (var d in devices)
