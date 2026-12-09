@@ -1,7 +1,5 @@
-using System.Windows.Media;
 using System.Windows.Threading;
 using ArgbSync.App.Services;
-using ArgbSync.Core.Lighting;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ArgbSync.App.ViewModels;
@@ -37,6 +35,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             if (!_services.Engine.Connected || ConnectionState != ConnectionState.Connected) Refresh();
         };
         meter.Start();
+        InitLighting();
         Refresh();
     }
 
@@ -53,18 +52,6 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial int BrightnessStep { get; set; }
 
     public string BrightnessLabel => $"{BrightnessSteps[BrightnessStep]}%";
-
-    /// <summary>The color the fans show at this brightness, so the swatch matches what you see.</summary>
-    public Brush PreviewBrush
-    {
-        get
-        {
-            var c = ColorMath.Scale(ColorMath.BaseColor, ColorMath.BrightnessFactor(BrightnessSteps[BrightnessStep]));
-            var brush = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
-            brush.Freeze();
-            return brush;
-        }
-    }
 
     [ObservableProperty]
     public partial string? LightsError { get; set; }

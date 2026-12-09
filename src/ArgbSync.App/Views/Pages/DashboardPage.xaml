@@ -6,6 +6,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
+    xmlns:controls="clr-namespace:ArgbSync.App.Views.Controls"
+    xmlns:light="clr-namespace:ArgbSync.Core.Lighting;assembly=ArgbSync.Core"
     Title="Dashboard"
     d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
     mc:Ignorable="d">
@@ -121,6 +123,206 @@
                     </Ellipse.Style>
                 </Ellipse>
                 <ui:TextBlock VerticalAlignment="Center" Text="{Binding ConnectionText}" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Lighting: effect, color and speed -->
+        <ui:Card Margin="0,0,0,12" Padding="20" VerticalContentAlignment="Top">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,14" Orientation="Horizontal">
+                    <ui:SymbolIcon Margin="0,0,10,0" FontSize="22" Symbol="Lightbulb24" />
+                    <ui:TextBlock VerticalAlignment="Center" Style="{StaticResource CardTitle}" Text="Lighting" />
+                </StackPanel>
+
+                <!-- Effect: radio buttons drawn as toggle buttons, so it reads as one segmented choice -->
+                <UniformGrid Margin="0,0,0,18" Columns="4">
+                    <UniformGrid.Resources>
+                        <Style BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="RadioButton">
+                            <Setter Property="GroupName" Value="Effect" />
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="0,0,6,0" />
+                            <Setter Property="Padding" Value="10,8" />
+                        </Style>
+                    </UniformGrid.Resources>
+                    <RadioButton AutomationProperties.Name="Static" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Static}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="Circle24" Filled="True" />
+                            <TextBlock Text="Static" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton AutomationProperties.Name="Breathing" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Breathing}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="WeatherMoon24" />
+                            <TextBlock Text="Breathing" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton AutomationProperties.Name="Rainbow cycle" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowCycle}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="ArrowSync24" />
+                            <TextBlock Text="Rainbow cycle" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        Margin="0"
+                        AutomationProperties.Name="Rainbow wave"
+                        IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowWave}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="Color24" />
+                            <TextBlock Text="Rainbow wave" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <controls:ColorWheel
+                        Width="210"
+                        Height="210"
+                        VerticalAlignment="Top"
+                        AutomationProperties.HelpText="Left and Right change the color, Up and Down change how white it is"
+                        AutomationProperties.Name="Color wheel"
+                        Hue="{Binding Hue}"
+                        IsEnabled="{Binding UsesColor}"
+                        Whiteness="{Binding Whiteness}">
+                        <controls:ColorWheel.Style>
+                            <Style TargetType="controls:ColorWheel">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.35" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </controls:ColorWheel.Style>
+                    </controls:ColorWheel>
+
+                    <StackPanel Grid.Column="2">
+                        <!-- Current color and hex -->
+                        <Grid Margin="0,0,0,4">
+                            <ui:TextBlock VerticalAlignment="Center" FontTypography="BodyStrong" Text="Color" />
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <Border
+                                    Width="22"
+                                    Height="22"
+                                    Margin="0,0,8,0"
+                                    Background="{Binding CurrentBrush}"
+                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="11" />
+                                <ui:TextBox
+                                    Width="104"
+                                    AutomationProperties.Name="Hex color"
+                                    ClearButtonEnabled="False"
+                                    FontFamily="Consolas"
+                                    MaxLength="7"
+                                    Text="{Binding HexText, UpdateSourceTrigger=LostFocus}"
+                                    ToolTip="Type a color like #FF8800 and press Enter"
+                                    KeyDown="OnHexKeyDown" />
+                            </StackPanel>
+                        </Grid>
+                        <ui:TextBlock Margin="0,0,0,10" Style="{StaticResource Hint}" Text="{Binding ColorHint}" />
+
+                        <!-- Presets -->
+                        <ItemsControl Margin="0,0,0,6" ItemsSource="{x:Static vm:DashboardViewModel.Presets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ColorSwatch}">
+                                    <Button
+                                        Style="{StaticResource SwatchButton}"
+                                        AutomationProperties.Name="{Binding Name}"
+                                        Background="{Binding Brush}"
+                                        Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip="{Binding Name}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Saved colors: + saves the current one; right-click one to remove it -->
+                        <ui:TextBlock Margin="0,6,0,6" FontTypography="Caption" Text="Saved" />
+                        <WrapPanel Margin="0,0,0,12">
+                            <ItemsControl ItemsSource="{Binding SavedColors}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ColorSwatch}">
+                                        <Button
+                                            Style="{StaticResource SwatchButton}"
+                                            AutomationProperties.Name="{Binding Name}"
+                                            Background="{Binding Brush}"
+                                            Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding}"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            ToolTip="Right-click to remove">
+                                            <Button.ContextMenu>
+                                                <ContextMenu>
+                                                    <MenuItem
+                                                        Command="{Binding PlacementTarget.Tag.RemoveSavedColorCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                        CommandParameter="{Binding}"
+                                                        Header="Remove" />
+                                                </ContextMenu>
+                                            </Button.ContextMenu>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ui:Button
+                                Width="30"
+                                Height="30"
+                                Margin="0,0,8,8"
+                                Padding="0"
+                                AutomationProperties.Name="Save current color"
+                                Command="{Binding SaveColorCommand}"
+                                Icon="{ui:SymbolIcon Add16}"
+                                ToolTip="Save the current color" />
+                        </WrapPanel>
+
+                        <!-- Whiteness -->
+                        <Grid Margin="0,0,0,2">
+                            <ui:TextBlock FontTypography="Caption" Text="Whiteness" />
+                            <ui:TextBlock HorizontalAlignment="Right" FontTypography="Caption" Text="{Binding WhitenessLabel}" />
+                        </Grid>
+                        <Slider
+                            Margin="0,0,0,10"
+                            AutomationProperties.Name="Whiteness"
+                            LargeChange="0.1"
+                            Maximum="1"
+                            Minimum="0"
+                            SmallChange="0.01"
+                            Value="{Binding Whiteness}" />
+
+                        <!-- Speed, only for the moving effects -->
+                        <StackPanel Visibility="{Binding IsAnimated, Converter={StaticResource BoolToVisibility}}">
+                            <Grid Margin="0,0,0,2">
+                                <ui:TextBlock FontTypography="Caption" Text="Speed" />
+                                <ui:TextBlock HorizontalAlignment="Right" FontTypography="Caption" Text="{Binding Speed}" />
+                            </Grid>
+                            <Slider
+                                AutomationProperties.Name="Speed"
+                                IsSnapToTickEnabled="True"
+                                Maximum="10"
+                                Minimum="1"
+                                TickFrequency="1"
+                                Value="{Binding Speed}" />
+                            <Grid>
+                                <ui:TextBlock Style="{StaticResource Hint}" Text="Slow" />
+                                <ui:TextBlock HorizontalAlignment="Right" Style="{StaticResource Hint}" Text="Fast" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </ui:Card>
 

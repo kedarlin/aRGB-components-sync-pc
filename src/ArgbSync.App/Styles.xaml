@@ -8,6 +8,7 @@
     <views:NotNullConverter x:Key="NotNull" />
     <views:NotNullToVisibilityConverter x:Key="NotNullToVisibility" />
     <views:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+    <views:EnumEqualsConverter x:Key="EnumEquals" />
 
     <!-- Page layout: one column of cards with a readable max width -->
     <Style x:Key="PageContent" TargetType="StackPanel">
@@ -46,6 +47,43 @@
 
     <Style x:Key="BannerStack" TargetType="ItemsControl">
         <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <!-- A round color swatch: the button's Background is the color -->
+    <Style x:Key="SwatchButton" TargetType="Button">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Ellipse
+                            x:Name="Ring"
+                            Margin="-3"
+                            Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+                            StrokeThickness="2"
+                            Visibility="Hidden" />
+                        <Ellipse
+                            Fill="{TemplateBinding Background}"
+                            Stroke="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            StrokeThickness="1" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- A settings row: text on the left, control on the right -->
