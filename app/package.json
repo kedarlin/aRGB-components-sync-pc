@@ -1,0 +1,95 @@
+{
+  "name": "rgb-visualizer",
+  "version": "1.0.0",
+  "description": "RGB Fan Visualizer - Music Reactive RGB Control",
+  "author": "RGB Visualizer Team",
+  "license": "GPL-3.0-or-later",
+  "main": "main.js",
+  "homepage": "./",
+  "proxy": "http://127.0.0.1:5000",
+  "scripts": {
+    "react-start": "react-scripts start",
+    "react-build": "react-scripts build",
+    "react-test": "react-scripts test",
+    "react-eject": "react-scripts eject",
+    "electron-start": "electron .",
+    "start": "concurrently \"npm run react-start\" \"wait-on http://localhost:3000 && npm run electron-start\"",
+    "build-backend": "cd ../backend && ..\\.venv\\Scripts\\python.exe -m PyInstaller --noconfirm --onedir --name server --collect-data soundcard server.py",
+    "fetch-openrgb": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-openrgb.ps1",
+    "build": "npm run fetch-openrgb && npm run react-build && npm run build-backend && electron-builder --publish never",
+    "build-win": "npm run fetch-openrgb && npm run react-build && npm run build-backend && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-icons": "^4.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "@types/react": "^18.2.46",
+    "concurrently": "^8.2.2",
+    "electron": "^27.3.11",
+    "electron-builder": "^24.6.4",
+    "react-scripts": "5.0.1",
+    "wait-on": "^7.0.1"
+  },
+  "build": {
+    "appId": "com.rgb-visualizer.app",
+    "productName": "RGB Visualizer",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build",
+        "to": "ui"
+      },
+      {
+        "from": "../backend/dist/server",
+        "to": "backend"
+      },
+      {
+        "from": "vendor/openrgb",
+        "to": "openrgb"
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "licenses/LICENSE.txt"
+      }
+    ],
+    "extraMetadata": {
+      "main": "main.js"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RGB Visualizer"
+    }
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
