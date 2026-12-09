@@ -2,10 +2,14 @@
 
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
+![A PC whose fans, graphics card and memory glow in one rainbow wave, synced to the aRGB Sync app](docs/images/pc-setup.svg)
+
+![The aRGB Sync dashboard: color wheel, effects, brightness and music sync](docs/images/dashboard.png)
+
 ## Features
 
 - **Any color**: pick it on a color wheel (the middle is white, the edge is pure color), from preset swatches, or by typing a hex code like `#FF8800`. Save up to 8 favorites to your own palette.
-- **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (a rainbow that rotates around each fan or strip), with a speed setting for the moving ones.
+- **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (one rainbow that flows across all your lights, from the fans and strips into the graphics card), with a speed setting for the moving ones.
 - **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). It works on top of any effect, so a rainbow wave can pulse to the beat too. Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
 - **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, the slider sets how bright the beats get.
 - **Works with your hardware, not one board**: lists every RGB device OpenRGB finds. Choose which lights to control, and set how many LEDs are on each addressable (ARGB) header.

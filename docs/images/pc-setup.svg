@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="A PC whose fans, graphics card and memory glow in one rainbow wave, synced to the aRGB Sync app">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d0f16"/><stop offset="1" stop-color="#191c28"/></linearGradient>
+  <radialGradient id="room" cx="0.28" cy="0.5" r="0.55"><stop offset="0" stop-color="#3a2a66" stop-opacity="0.55"/><stop offset="1" stop-color="#3a2a66" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.07"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.05"/></linearGradient>
+  <radialGradient id="wheelWhite" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity="0.55"/></filter>
+  <linearGradient id="link" x1="1" y1="0" x2="0" y2="0"><stop offset="0.000" stop-color="#ff1919"/><stop offset="0.167" stop-color="#feff19"/><stop offset="0.333" stop-color="#19ff19"/><stop offset="0.500" stop-color="#19feff"/><stop offset="0.667" stop-color="#1919ff"/><stop offset="0.833" stop-color="#ff19fe"/><stop offset="1.000" stop-color="#ff1919"/></linearGradient>
+</defs>
+<rect width="1200" height="640" fill="url(#bg)"/>
+<rect width="1200" height="640" fill="url(#room)"/>
+<g filter="url(#shadow)"><rect x="90" y="70" width="450" height="500" rx="22" fill="#12141c" stroke="#2c3142" stroke-width="3"/></g>
+<rect x="108" y="88" width="414" height="464" rx="12" fill="#0b0d13" stroke="#232737" stroke-width="2"/>
+<rect x="130" y="110" width="290" height="380" rx="8" fill="#161a24" stroke="#262b3a"/>
+<path d="M150 370 h90 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<path d="M150 384 h102 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<path d="M150 398 h114 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<path d="M150 412 h126 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<path d="M150 426 h138 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<path d="M150 440 h150 l14 -14 h40" stroke="#222838" stroke-width="2" fill="none"/>
+<circle cx="195" cy="180" r="58" fill="#ff1919" opacity="0.18" filter="url(#soft)"/>
+<circle cx="195" cy="180" r="48" fill="#0e1018" stroke="#ff1919" stroke-width="7" filter="url(#glow)"/>
+<path d="M205.6 180.0 Q230.6 174.6 228.6 200.6" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M201.6 188.3 Q221.4 204.5 199.8 219.1" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M192.7 190.3 Q192.3 215.9 167.5 208.1" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M185.5 184.6 Q165.3 200.3 155.8 176.0" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M185.5 175.4 Q160.6 169.4 173.7 146.9" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M192.7 169.7 Q181.8 146.5 207.6 142.7" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M201.6 171.7 Q213.0 148.8 232.0 166.6" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<circle cx="195" cy="180" r="9.6" fill="#1b1f2c" stroke="#ff1919" stroke-width="2"/>
+<rect x="295" y="132" width="12" height="120" rx="3" fill="#1d2230" stroke="#2c3244"/>
+<rect x="294" y="126" width="14" height="14" rx="3" fill="#ff7919" filter="url(#glow)"/>
+<rect x="315" y="132" width="12" height="120" rx="3" fill="#1d2230" stroke="#2c3244"/>
+<rect x="314" y="126" width="14" height="14" rx="3" fill="#ff9f19" filter="url(#glow)"/>
+<rect x="335" y="132" width="12" height="120" rx="3" fill="#1d2230" stroke="#2c3244"/>
+<rect x="334" y="126" width="14" height="14" rx="3" fill="#ffc519" filter="url(#glow)"/>
+<rect x="355" y="132" width="12" height="120" rx="3" fill="#1d2230" stroke="#2c3244"/>
+<rect x="354" y="126" width="14" height="14" rx="3" fill="#ffeb19" filter="url(#glow)"/>
+<rect x="210" y="260" width="110" height="110" rx="14" fill="#1a1e2a" stroke="#2c3244"/>
+<circle cx="265" cy="315" r="36" fill="none" stroke="#9fff19" stroke-width="6" filter="url(#glow)"/>
+<circle cx="265" cy="315" r="22" fill="#11141d"/>
+<rect x="130" y="400" width="300" height="62" rx="8" fill="#1f2433" stroke="#30364a" stroke-width="2"/>
+<linearGradient id="gpuBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19ff3f"/><stop offset="1" stop-color="#19ebff"/></linearGradient>
+<rect x="150" y="410" width="200" height="9" rx="4.5" fill="url(#gpuBar)" filter="url(#glow)"/>
+<circle cx="200" cy="442" r="15" fill="#151925" stroke="#2c3244" stroke-width="2"/>
+<circle cx="280" cy="442" r="15" fill="#151925" stroke="#2c3244" stroke-width="2"/>
+<circle cx="360" cy="442" r="15" fill="#151925" stroke="#2c3244" stroke-width="2"/>
+<circle cx="470" cy="175" r="62" fill="#1979ff" opacity="0.18" filter="url(#soft)"/>
+<circle cx="470" cy="175" r="52" fill="#0e1018" stroke="#1979ff" stroke-width="7" filter="url(#glow)"/>
+<path d="M481.4 175.0 Q508.6 169.2 506.4 197.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 183.9 Q498.6 201.5 475.2 217.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 186.2 Q467.1 213.9 440.2 205.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 180.0 Q437.8 197.0 427.6 170.7" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 170.0 Q432.7 163.5 446.9 139.1" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 163.8 Q455.7 138.7 483.6 134.6" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 166.1 Q489.5 141.2 510.1 160.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<circle cx="470" cy="175" r="10.4" fill="#1b1f2c" stroke="#1979ff" stroke-width="2"/>
+<circle cx="470" cy="320" r="62" fill="#6619ff" opacity="0.18" filter="url(#soft)"/>
+<circle cx="470" cy="320" r="52" fill="#0e1018" stroke="#6619ff" stroke-width="7" filter="url(#glow)"/>
+<path d="M481.4 320.0 Q508.6 314.2 506.4 342.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 328.9 Q498.6 346.5 475.2 362.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 331.2 Q467.1 358.9 440.2 350.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 325.0 Q437.8 342.0 427.6 315.7" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 315.0 Q432.7 308.5 446.9 284.1" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 308.8 Q455.7 283.7 483.6 279.6" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 311.1 Q489.5 286.2 510.1 305.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<circle cx="470" cy="320" r="10.4" fill="#1b1f2c" stroke="#6619ff" stroke-width="2"/>
+<circle cx="470" cy="465" r="62" fill="#ff19eb" opacity="0.18" filter="url(#soft)"/>
+<circle cx="470" cy="465" r="52" fill="#0e1018" stroke="#ff19eb" stroke-width="7" filter="url(#glow)"/>
+<path d="M481.4 465.0 Q508.6 459.2 506.4 487.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 473.9 Q498.6 491.5 475.2 507.3" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 476.2 Q467.1 503.9 440.2 495.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 470.0 Q437.8 487.0 427.6 460.7" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M459.7 460.0 Q432.7 453.5 446.9 429.1" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M467.5 453.8 Q455.7 428.7 483.6 424.6" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M477.1 456.1 Q489.5 431.2 510.1 450.5" stroke="#2a2f40" stroke-width="9" stroke-linecap="round" fill="none"/>
+<circle cx="470" cy="465" r="10.4" fill="#1b1f2c" stroke="#ff19eb" stroke-width="2"/>
+<rect x="108" y="88" width="414" height="464" rx="12" fill="url(#glass)"/>
+<path d="M150 88 L240 88 L108 260 L108 170 Z" fill="#ffffff" opacity="0.035"/>
+<path d="M655 300 C 610 300, 600 330, 560 330" stroke="url(#link)" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M655 300 C 610 300, 600 330, 560 330" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="2 10" fill="none" stroke-linecap="round"/>
+<g filter="url(#shadow)"><rect x="660" y="105" width="470" height="430" rx="14" fill="#202227" stroke="#353845" stroke-width="1.5"/></g>
+<rect x="660" y="105" width="470" height="40" rx="14" fill="#1a1b20"/><rect x="660" y="131" width="470" height="14" fill="#1a1b20"/>
+<circle cx="682" cy="125" r="7" fill="none" stroke="url(#link)" stroke-width="3"/>
+<text x="698" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#d8dae3">aRGB Sync</text>
+<text x="1040" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#8a8e9c">—</text>
+<text x="1070" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#8a8e9c">▢</text>
+<text x="1100" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#8a8e9c">✕</text>
+<rect x="660" y="145" width="92" height="390" fill="#1c1d22"/><rect x="660" y="521" width="92" height="14" rx="0" fill="#1c1d22"/>
+<rect x="668" y="159" width="78" height="26" rx="5" fill="#2b2d34"/><rect x="668" y="165" width="3" height="14" rx="1.5" fill="#60cdff"/>
+<text x="680" y="177" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#d8dae3">Dashboard</text>
+<text x="680" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#d8dae3">Devices</text>
+<text x="772" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#ffffff">Lighting</text>
+<rect x="772" y="199" width="78" height="28" rx="5" fill="#2b2d34"/>
+<text x="811" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#d8dae3">Static</text>
+<rect x="857" y="199" width="78" height="28" rx="5" fill="#2b2d34"/>
+<text x="896" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#d8dae3">Breathing</text>
+<rect x="942" y="199" width="78" height="28" rx="5" fill="#2b2d34"/>
+<text x="981" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#d8dae3">Cycle</text>
+<rect x="1027" y="199" width="78" height="28" rx="5" fill="#60cdff"/>
+<text x="1066" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#06202c">Wave</text>
+<path d="M842 320 L836.25 254.25 A66 66 0 0 1 848.33 254.30 Z" fill="#ff0000"/>
+<path d="M842 320 L847.75 254.25 A66 66 0 0 1 859.64 256.40 Z" fill="#ff2a00"/>
+<path d="M842 320 L859.08 256.25 A66 66 0 0 1 870.41 260.43 Z" fill="#ff5500"/>
+<path d="M842 320 L869.89 260.18 A66 66 0 0 1 880.33 266.27 Z" fill="#ff7f00"/>
+<path d="M842 320 L879.86 265.94 A66 66 0 0 1 889.07 273.74 Z" fill="#ffaa00"/>
+<path d="M842 320 L888.67 273.33 A66 66 0 0 1 896.39 282.62 Z" fill="#ffd400"/>
+<path d="M842 320 L896.06 282.14 A66 66 0 0 1 902.06 292.63 Z" fill="#feff00"/>
+<path d="M842 320 L901.82 292.11 A66 66 0 0 1 905.90 303.47 Z" fill="#d4ff00"/>
+<path d="M842 320 L905.75 302.92 A66 66 0 0 1 907.80 314.82 Z" fill="#a9ff00"/>
+<path d="M842 320 L907.75 314.25 A66 66 0 0 1 907.70 326.33 Z" fill="#7fff00"/>
+<path d="M842 320 L907.75 325.75 A66 66 0 0 1 905.60 337.64 Z" fill="#54ff00"/>
+<path d="M842 320 L905.75 337.08 A66 66 0 0 1 901.57 348.41 Z" fill="#2aff00"/>
+<path d="M842 320 L901.82 347.89 A66 66 0 0 1 895.73 358.33 Z" fill="#00ff00"/>
+<path d="M842 320 L896.06 357.86 A66 66 0 0 1 888.26 367.07 Z" fill="#00ff2a"/>
+<path d="M842 320 L888.67 366.67 A66 66 0 0 1 879.38 374.39 Z" fill="#00ff55"/>
+<path d="M842 320 L879.86 374.06 A66 66 0 0 1 869.37 380.06 Z" fill="#00ff7f"/>
+<path d="M842 320 L869.89 379.82 A66 66 0 0 1 858.53 383.90 Z" fill="#00ffaa"/>
+<path d="M842 320 L859.08 383.75 A66 66 0 0 1 847.18 385.80 Z" fill="#00ffd4"/>
+<path d="M842 320 L847.75 385.75 A66 66 0 0 1 835.67 385.70 Z" fill="#00feff"/>
+<path d="M842 320 L836.25 385.75 A66 66 0 0 1 824.36 383.60 Z" fill="#00d4ff"/>
+<path d="M842 320 L824.92 383.75 A66 66 0 0 1 813.59 379.57 Z" fill="#00a9ff"/>
+<path d="M842 320 L814.11 379.82 A66 66 0 0 1 803.67 373.73 Z" fill="#007fff"/>
+<path d="M842 320 L804.14 374.06 A66 66 0 0 1 794.93 366.26 Z" fill="#0054ff"/>
+<path d="M842 320 L795.33 366.67 A66 66 0 0 1 787.61 357.38 Z" fill="#002aff"/>
+<path d="M842 320 L787.94 357.86 A66 66 0 0 1 781.94 347.37 Z" fill="#0000ff"/>
+<path d="M842 320 L782.18 347.89 A66 66 0 0 1 778.10 336.53 Z" fill="#2a00ff"/>
+<path d="M842 320 L778.25 337.08 A66 66 0 0 1 776.20 325.18 Z" fill="#5500ff"/>
+<path d="M842 320 L776.25 325.75 A66 66 0 0 1 776.30 313.67 Z" fill="#7f00ff"/>
+<path d="M842 320 L776.25 314.25 A66 66 0 0 1 778.40 302.36 Z" fill="#aa00ff"/>
+<path d="M842 320 L778.25 302.92 A66 66 0 0 1 782.43 291.59 Z" fill="#d400ff"/>
+<path d="M842 320 L782.18 292.11 A66 66 0 0 1 788.27 281.67 Z" fill="#ff00fe"/>
+<path d="M842 320 L787.94 282.14 A66 66 0 0 1 795.74 272.93 Z" fill="#ff00d4"/>
+<path d="M842 320 L795.33 273.33 A66 66 0 0 1 804.62 265.61 Z" fill="#ff00a9"/>
+<path d="M842 320 L804.14 265.94 A66 66 0 0 1 814.63 259.94 Z" fill="#ff007f"/>
+<path d="M842 320 L814.11 260.18 A66 66 0 0 1 825.47 256.10 Z" fill="#ff0054"/>
+<path d="M842 320 L824.92 256.25 A66 66 0 0 1 836.82 254.20 Z" fill="#ff002a"/>
+<circle cx="842" cy="320" r="66" fill="url(#wheelWhite)"/>
+<circle cx="842" cy="320" r="66" fill="#202227" opacity="0.45"/>
+<text x="937" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b8bbc6">Whiteness</text>
+<rect x="937" y="292" width="160" height="4" rx="2" fill="#3a3d48"/>
+<rect x="937" y="292" width="16" height="4" rx="2" fill="#60cdff"/>
+<circle cx="953" cy="294" r="7" fill="#60cdff" stroke="#202227" stroke-width="3"/>
+<text x="937" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b8bbc6">Speed</text>
+<rect x="937" y="344" width="160" height="4" rx="2" fill="#3a3d48"/>
+<rect x="937" y="344" width="96" height="4" rx="2" fill="#60cdff"/>
+<circle cx="1033" cy="346" r="7" fill="#60cdff" stroke="#202227" stroke-width="3"/>
+<rect x="772" y="415" width="335" height="100" rx="8" fill="#2a2c33"/>
+<text x="788" y="443" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff">♫  Music sync</text>
+<rect x="1047" y="429" width="42" height="20" rx="10" fill="#60cdff"/><circle cx="1079" cy="439" r="6" fill="#06202c"/>
+<rect x="788" y="495.0" width="8" height="8.0" rx="2" fill="#ff1919" opacity="0.9"/>
+<rect x="801" y="462.6" width="8" height="40.4" rx="2" fill="#ff5219" opacity="0.9"/>
+<rect x="814" y="455.8" width="8" height="47.2" rx="2" fill="#ff8c19" opacity="0.9"/>
+<rect x="827" y="478.3" width="8" height="24.7" rx="2" fill="#ffc519" opacity="0.9"/>
+<rect x="840" y="478.2" width="8" height="24.8" rx="2" fill="#feff19" opacity="0.9"/>
+<rect x="853" y="459.0" width="8" height="44.0" rx="2" fill="#c5ff19" opacity="0.9"/>
+<rect x="866" y="467.4" width="8" height="35.6" rx="2" fill="#8cff19" opacity="0.9"/>
+<rect x="879" y="494.4" width="8" height="8.6" rx="2" fill="#52ff19" opacity="0.9"/>
+<rect x="892" y="468.5" width="8" height="34.5" rx="2" fill="#19ff19" opacity="0.9"/>
+<rect x="905" y="463.7" width="8" height="39.3" rx="2" fill="#19ff52" opacity="0.9"/>
+<rect x="918" y="482.2" width="8" height="20.8" rx="2" fill="#19ff8c" opacity="0.9"/>
+<rect x="931" y="481.3" width="8" height="21.7" rx="2" fill="#19ffc5" opacity="0.9"/>
+<rect x="944" y="466.7" width="8" height="36.3" rx="2" fill="#19feff" opacity="0.9"/>
+<rect x="957" y="473.8" width="8" height="29.2" rx="2" fill="#19c5ff" opacity="0.9"/>
+<rect x="970" y="494.1" width="8" height="8.9" rx="2" fill="#198cff" opacity="0.9"/>
+<rect x="983" y="474.5" width="8" height="28.5" rx="2" fill="#1952ff" opacity="0.9"/>
+<rect x="996" y="471.5" width="8" height="31.5" rx="2" fill="#1919ff" opacity="0.9"/>
+<rect x="1009" y="485.8" width="8" height="17.2" rx="2" fill="#5219ff" opacity="0.9"/>
+<rect x="1022" y="484.6" width="8" height="18.4" rx="2" fill="#8c19ff" opacity="0.9"/>
+<rect x="1035" y="474.4" width="8" height="28.6" rx="2" fill="#c519ff" opacity="0.9"/>
+<rect x="1048" y="480.1" width="8" height="22.9" rx="2" fill="#ff19fe" opacity="0.9"/>
+<rect x="1061" y="494.1" width="8" height="8.9" rx="2" fill="#ff19c5" opacity="0.9"/>
+<rect x="1074" y="480.7" width="8" height="22.3" rx="2" fill="#ff198c" opacity="0.9"/>
+<rect x="1087" y="479.2" width="8" height="23.8" rx="2" fill="#ff1952" opacity="0.9"/>
+<text x="600.0" y="612" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#c9ccd8">One rainbow wave across every light in your PC, pulsing to your music</text>
+</svg>
