@@ -238,14 +238,27 @@ public class DirectGpuLightsTests
     }
 
     [Fact]
+    public void Places_the_card_after_openrgbs_leds()
+    {
+        var (lights, _) = Setup(AsusCard);
+        lights.Scan(openRgbHasGpu: false, picked: null);
+        ZoneSlot? seen = null;
+
+        lights.Paint((zone, _) => seen = zone, force: true, firstLed: 8, totalLeds: 12);
+
+        Assert.Equal(new ZoneSlot(8, 4, 12), seen);
+        Assert.Equal(4, lights.SelectedLeds);
+    }
+
+    [Fact]
     public void Paints_only_when_colors_change()
     {
         var (lights, bus) = Setup(AsusCard);
         lights.Scan(openRgbHasGpu: false, picked: null);
 
-        Assert.Equal(1, lights.Paint(Fill, force: false));
+        Assert.Equal(4, lights.Paint(Fill, force: false));
         var afterFirst = bus.Writes.Count;
-        Assert.Equal(1, lights.Paint(Fill, force: false));
+        Assert.Equal(4, lights.Paint(Fill, force: false));
 
         Assert.Equal(afterFirst, bus.Writes.Count);
         Assert.Equal(0xFF, bus.Memory[0x8100]);

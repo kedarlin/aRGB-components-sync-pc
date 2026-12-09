@@ -13,5 +13,10 @@ public sealed record DeviceInfo(string Name, string Type, IReadOnlyList<ZoneInfo
 /// <param name="AllSelected">True when the user hasn't picked zones, so every lit zone is used.</param>
 public sealed record DeviceList(IReadOnlyList<DeviceInfo> Devices, bool AllSelected);
 
-/// <summary>Where a zone sits among the zones being painted, for effects that vary across zones.</summary>
-public readonly record struct ZoneSlot(int Index, int Count, int Leds);
+/// <summary>
+/// Where a zone's LEDs sit among every LED being painted, OpenRGB's and the graphics cards' alike,
+/// so an effect like the rainbow wave can flow across the whole PC instead of restarting in each zone.
+/// </summary>
+/// <param name="FirstLed">Position of this zone's first LED in the whole run.</param>
+/// <param name="TotalLeds">How many LEDs the whole run has.</param>
+public readonly record struct ZoneSlot(int FirstLed, int Leds, int TotalLeds);

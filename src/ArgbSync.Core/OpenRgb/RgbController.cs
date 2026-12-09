@@ -39,11 +39,12 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
     private const string NoZonesSelected = "No lighting zones selected. Open Devices to pick some or set LED counts.";
 
     /// <summary>
-    /// Paints every target zone and returns how many there are (0 is not an error here: other
+    /// Paints every target zone and returns how many LEDs that was (0 is not an error here: other
     /// lights may be picked). Zones whose colors didn't change since the last frame are skipped,
     /// except for a periodic resend. Reconnects once if the connection dropped.
     /// </summary>
-    public int Paint(ZoneFiller fill, bool force = false)
+    /// <param name="extraLeds">LEDs painted after these (graphics cards), so effects can span them all.</param>
+    public int Paint(ZoneFiller fill, bool force = false, int extraLeds = 0)
     {
         lock (_gate)
         {
@@ -63,8 +64,7 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
                         _targets = ResolveTargets();
                         _resolvedAt = Stopwatch.GetTimestamp();
                     }
-                    PaintTargets(fill, force);
-                    return _targets.Count;
+                    return PaintTargets(fill, force, extraLeds);
                 }
                 catch (Exception e) when (IsConnectionProblem(e) && attempt == 0)
                 {
@@ -80,13 +80,16 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
         }
     }
 
-    private void PaintTargets(ZoneFiller fill, bool force)
+    private int PaintTargets(ZoneFiller fill, bool force, int extraLeds)
     {
         var now = Stopwatch.GetTimestamp();
-        for (var i = 0; i < _targets!.Count; i++)
+        var targets = _targets!;
+        var leds = targets.Sum(t => t.Buffer.Length);
+        var first = 0;
+        foreach (var t in targets)
         {
-            var t = _targets[i];
-            fill(new ZoneSlot(i, _targets.Count, t.Buffer.Length), t.Buffer);
+            fill(new ZoneSlot(first, t.Buffer.Length, leds + extraLeds), t.Buffer);
+            first += t.Buffer.Length;
             var stale = Stopwatch.GetElapsedTime(t.LastWrite, now) > KeepAlive;
             if (!force && !stale && t.Buffer.AsSpan().SequenceEqual(t.Last)) continue;
 
@@ -94,6 +97,7 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
             t.Buffer.CopyTo(t.Last, 0);
             t.LastWrite = now;
         }
+        return leds;
     }
 
     /// <summary>Lists every device and zone, picking up devices plugged in since we connected.</summary>

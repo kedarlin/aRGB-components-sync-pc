@@ -33,10 +33,12 @@ public static class Effects
                 }
             case LightingMode.RainbowWave:
                 {
+                    // One rainbow across every LED in the PC, not one per zone, so the colors flow from device to device
                     var start = seconds * DegreesPerSecond(options.Speed);
+                    var total = Math.Max(zone.TotalLeds, zone.FirstLed + leds.Length);
                     for (var i = 0; i < leds.Length; i++)
                     {
-                        var hue = start + 360.0 * i / leds.Length;
+                        var hue = start + 360.0 * (zone.FirstLed + i) / total;
                         leds[i] = ColorMath.Scale(ColorMath.FromHsv(hue, 1 - options.Color.Whiteness, 1), intensity);
                     }
                     break;

@@ -255,14 +255,23 @@ public sealed class LightingEngine : IDisposable
         }
     }
 
-    /// <summary>Paints OpenRGB's zones, then any graphics cards driven directly. Returns how many zones were painted.</summary>
+    /// <summary>
+    /// Paints OpenRGB's zones, then any graphics cards driven directly, as one run of LEDs so
+    /// effects flow across both. Returns how many LEDs were painted.
+    /// </summary>
     private int PaintAll(ZoneFiller fill, bool force)
     {
-        var painted = _rgb.Paint(fill, force);
-        if (_gpus is null) return painted;
+        if (_gpus is null) return _rgb.Paint(fill, force);
+
+        var gpuLeds = _gpus.SelectedLeds;
+        var rgbLeds = _rgb.Paint(fill, force, extraLeds: gpuLeds);
         // After OpenRGB, so we know whether it already shows a graphics card
-        if (_gpuScanNeeded) ScanGpus();
-        return painted + _gpus.Paint(fill, force);
+        if (_gpuScanNeeded)
+        {
+            ScanGpus();
+            gpuLeds = _gpus.SelectedLeds;
+        }
+        return rgbLeds + _gpus.Paint(fill, force, firstLed: rgbLeds, totalLeds: rgbLeds + gpuLeds);
     }
 
     private void ScanGpus()

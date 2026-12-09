@@ -90,19 +90,31 @@ public sealed class DirectGpuLights(Func<IReadOnlyList<GpuBus>> findGpus)
         }
     }
 
-    /// <summary>Paints every picked card. Returns how many were painted. A card that stops answering is dropped.</summary>
-    public int Paint(ZoneFiller fill, bool force)
+    /// <summary>LEDs on the picked cards: how many <see cref="Paint"/> will paint.</summary>
+    public int SelectedLeds
+    {
+        get
+        {
+            lock (_gate) return _cards.Where(c => c.Selected).Sum(c => c.Buffer.Length);
+        }
+    }
+
+    /// <summary>Paints every picked card. Returns how many LEDs were painted. A card that stops answering is dropped.</summary>
+    /// <param name="firstLed">Where these LEDs start among all the LEDs being painted.</param>
+    /// <param name="totalLeds">All the LEDs being painted, or 0 for just these.</param>
+    public int Paint(ZoneFiller fill, bool force, int firstLed = 0, int totalLeds = 0)
     {
         lock (_gate)
         {
             var painted = 0;
+            var total = Math.Max(totalLeds, firstLed + _cards.Where(c => c.Selected).Sum(c => c.Buffer.Length));
             var now = Stopwatch.GetTimestamp();
             for (var i = 0; i < _cards.Count; i++)
             {
                 var card = _cards[i];
                 if (!card.Selected) continue;
-                fill(new ZoneSlot(i, _cards.Count, card.Buffer.Length), card.Buffer);
-                painted++;
+                fill(new ZoneSlot(firstLed + painted, card.Buffer.Length, total), card.Buffer);
+                painted += card.Buffer.Length;
 
                 var stale = Stopwatch.GetElapsedTime(card.LastWrite, now) > KeepAlive;
                 if (!force && !stale && card.Buffer.AsSpan().SequenceEqual(card.Last)) continue;
