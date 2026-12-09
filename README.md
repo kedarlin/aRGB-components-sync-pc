@@ -2,7 +2,7 @@
 
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
-![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, memory, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.svg)
+![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.jpg)
 
 ![The aRGB Sync dashboard: color wheel, effects, brightness and music sync](docs/images/dashboard.png)
 
