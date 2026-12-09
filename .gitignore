@@ -7,3 +7,10 @@ artifacts/
 
 # downloaded by build/fetch-openrgb.ps1
 vendor/
+
+# Leftovers from the old Electron + Python app, if an old checkout left them behind
+/app/
+/backend/
+.venv/
+node_modules/
+__pycache__/
