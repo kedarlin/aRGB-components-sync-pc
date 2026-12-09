@@ -1,4 +1,4 @@
-# Downloads the pinned OpenRGB portable build into app/vendor/openrgb for bundling.
+# Downloads the pinned OpenRGB portable build into vendor/openrgb, which the app bundles.
 # OpenRGB publishes no checksums; this hash was confirmed against an independent pin
 # (UnsyncLabs/Chroma-Desk) of the same file from the GitHub mirror.
 $ErrorActionPreference = 'Stop'
