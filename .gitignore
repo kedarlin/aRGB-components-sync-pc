@@ -1,17 +1,9 @@
-.venv/
-__pycache__/
-node_modules/
-.claude/
+# .NET build output
+bin/
+obj/
+artifacts/
+*.user
+.vs/
 
-# build outputs
-app/build/
-app/dist/
-backend/build/
-backend/dist/
-*.spec
-
-# downloaded by app/scripts/fetch-openrgb.ps1 at build time
-app/vendor/
-
-# per-user runtime state
-backend/settings.json
+# downloaded by build/fetch-openrgb.ps1
+vendor/

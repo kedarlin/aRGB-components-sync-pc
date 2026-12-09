@@ -1,0 +1,39 @@
+namespace ArgbSync.Core.Settings;
+
+public enum AppTheme
+{
+    Dark,
+    Light,
+    System,
+}
+
+/// <summary>
+/// Everything the app remembers between runs. Stored as snake_case JSON, the same keys the
+/// earlier Electron version used, so its file can be imported as is.
+/// Only touch it through <see cref="SettingsStore"/>, which guards it with a lock.
+/// </summary>
+public sealed class AppSettings
+{
+    /// <summary>0-100. Static brightness, and the ceiling while music sync runs.</summary>
+    public int Brightness { get; set; } = 100;
+
+    /// <summary>Turn music sync back on at launch if it was on when the app closed.</summary>
+    public bool VisualizerOn { get; set; }
+
+    /// <summary>Zone keys to light, or null for every zone that has LEDs.</summary>
+    public List<string>? Targets { get; set; }
+
+    /// <summary>LED counts the user set for addressable headers, by zone key.</summary>
+    public Dictionary<string, int> ZoneSizes { get; set; } = [];
+
+    /// <summary>Closing the window hides it to the tray instead of quitting.</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    public AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    /// <summary>Vendor software ids whose warning the user dismissed.</summary>
+    public List<string> IgnoredSoftware { get; set; } = [];
+
+    /// <summary>Vendor software ids we paused and that haven't started again since.</summary>
+    public List<string> PausedSoftware { get; set; } = [];
+}
