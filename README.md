@@ -4,7 +4,9 @@ Make your PC's RGB lighting pulse to the music, from one native Windows app. It 
 
 ## Features
 
-- **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
+- **Any color**: pick it on a color wheel (the middle is white, the edge is pure color), from preset swatches, or by typing a hex code like `#FF8800`. Save up to 8 favorites to your own palette.
+- **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (a rainbow that rotates around each fan or strip), with a speed setting for the moving ones.
+- **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). It works on top of any effect, so a rainbow wave can pulse to the beat too. Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
 - **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, the slider sets how bright the beats get.
 - **Works with your hardware, not one board**: lists every RGB device OpenRGB finds. Choose which lights to control, and set how many LEDs are on each addressable (ARGB) header.
 - **Handles vendor RGB software**: detects programs that fight for the same lights (MSI Mystic Light, ASUS Armoury Crate / Aura, Corsair iCUE, Logitech G HUB, NZXT CAM, Gigabyte RGB Fusion, SignalRGB) and offers to pause them.
@@ -29,7 +31,7 @@ To uninstall, use **Settings → Apps → Installed apps → aRGB Sync** in Wind
 1. Open **Devices** in the sidebar.
 2. Fan and LED-strip headers (ARGB) start at **0 LEDs**. Enter how many LEDs are connected to each header you use, then click **Save**. The count is in your fan or strip specs (many ARGB fans have 8–16 LEDs each; with a splitter hub, enter the LEDs of a single fan if they all mirror each other).
 3. Tick the zones you want to control. By default, every zone with LEDs is used.
-4. Back on the **Dashboard**, pick a brightness and turn on **Music sync**, then play some music.
+4. Back on the **Dashboard**, pick an effect and a color, set the brightness, and turn on **Music sync** if you want the lights to follow the music.
 
 ### If a yellow banner appears
 
@@ -95,7 +97,8 @@ This downloads OpenRGB if needed, publishes the app self-contained, and uses [Ve
 aRGB Sync (one process)
  ├─ OpenRgbHost      starts the bundled OpenRGB headless on 127.0.0.1:6742, or reuses one already running
  ├─ RgbController    talks to OpenRGB over its SDK (OpenRGB.NET): devices, zones, LED counts, colors
- ├─ LightingEngine   one 60 fps loop that owns the lights: static color, or the beat pulse in music sync
+ ├─ LightingEngine   one 60 fps loop that owns the lights: renders the chosen effect (Effects),
+ │                   scaled by brightness and, in music sync, by the beat pulse
  │    └─ LoopbackCapture + BassAnalyzer   system audio (NAudio, WASAPI loopback) → FFT → bass pulse
  ├─ VendorSoftwareService   finds and pauses vendor RGB software
  └─ WPF window (WPF-UI) + tray icon
@@ -107,7 +110,7 @@ aRGB Sync (one process)
 src/
   ArgbSync.Core/        Everything that isn't UI
     Audio/              Loopback capture, FFT, bass analysis
-    Lighting/           The lighting loop and color math
+    Lighting/           The lighting loop, effects and color math
     OpenRgb/            OpenRGB connection, device list, bundled-OpenRGB startup
     Settings/           settings.json load/save
     Vendors/            Vendor RGB software detection and pause/resume
@@ -130,7 +133,6 @@ licenses/               Third-party notices shipped with the app
 ## Known limitations
 
 - Windows only.
-- The lighting color is fixed (pink) for now; color choice and effect modes are planned.
 - The installer isn't code-signed, so Windows SmartScreen warns on first run.
 - Tested on an MSI Mystic Light motherboard controller. Other hardware should work wherever OpenRGB supports it, but hasn't been tested yet.
 
