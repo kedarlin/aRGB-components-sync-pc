@@ -1,0 +1,4 @@
+openrgb-python==0.3.8
+numpy
+soundcard==0.4.6
+Flask==3.0.3
