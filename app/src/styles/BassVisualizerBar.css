@@ -1,0 +1,40 @@
+.bass-visualizer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  min-height: 150px;
+  position: relative;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.bars-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  width: 100%;
+}
+
+.visualizer-bar {
+  flex: 1;
+  background: linear-gradient(to top, #ff00ff, #ff69b4);
+  border-radius: 2px;
+  min-height: 2px;
+  transition: height 0.05s ease-out;
+  box-shadow: 0 0 5px rgba(255, 3, 255, 0.3);
+}
+
+.peak-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(0, 255, 0, 0.6);
+  transition: bottom 0.1s ease-out;
+  box-shadow: 0 0 5px rgba(0, 255, 0, 0.6);
+}
