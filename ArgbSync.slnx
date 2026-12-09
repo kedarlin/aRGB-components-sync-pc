@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ArgbSync.App/ArgbSync.App.csproj" />
+    <Project Path="src/ArgbSync.Core/ArgbSync.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArgbSync.Core.Tests/ArgbSync.Core.Tests.csproj" />
+  </Folder>
+</Solution>

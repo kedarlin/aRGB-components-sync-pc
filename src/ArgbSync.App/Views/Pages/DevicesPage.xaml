@@ -1,0 +1,142 @@
+﻿<Page
+    x:Class="ArgbSync.App.Views.Pages.DevicesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
+    Title="Devices"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    d:DataContext="{d:DesignInstance Type=vm:DevicesViewModel}"
+    mc:Ignorable="d">
+
+    <StackPanel Style="{StaticResource PageContent}">
+        <Grid>
+            <ui:TextBlock Style="{StaticResource PageTitle}" Text="Devices" />
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                <ui:Button
+                    Margin="0,0,8,0"
+                    Command="{Binding UseAllZonesCommand}"
+                    Content="Use all lit zones"
+                    Visibility="{Binding AllSelected, Converter={StaticResource InverseBoolToVisibility}}" />
+                <ui:Button Command="{Binding RefreshCommand}" Content="Refresh" Icon="{ui:SymbolIcon ArrowClockwise24}" />
+            </StackPanel>
+        </Grid>
+        <ui:TextBlock
+            Style="{StaticResource PageSubtitle}"
+            Text="Pick which lights to control. Addressable headers (ARGB) start at 0 LEDs: enter how many LEDs are connected, then Save. Your fan or strip's specs list the count." />
+
+        <ui:InfoBar
+            Margin="0,0,0,12"
+            IsClosable="False"
+            IsOpen="{Binding Error, Converter={StaticResource NotNull}}"
+            Message="{Binding Error}"
+            Severity="Error" />
+
+        <StackPanel Visibility="{Binding Loading, Converter={StaticResource BoolToVisibility}}" Orientation="Horizontal" Margin="0,8">
+            <ui:ProgressRing Width="20" Height="20" IsIndeterminate="True" />
+            <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Looking for devicesâ€¦" />
+        </StackPanel>
+        <ui:TextBlock
+            Margin="0,8"
+            Style="{StaticResource Hint}"
+            Text="OpenRGB didn't find any RGB devices."
+            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+
+        <ItemsControl ItemsSource="{Binding Devices}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:DeviceItem}">
+                    <ui:Card Margin="0,0,0,12" Padding="20,16">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                <ui:TextBlock Style="{StaticResource CardTitle}" Text="{Binding Name}" />
+                                <Border
+                                    Margin="12,0,0,0"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                    CornerRadius="4">
+                                    <ui:TextBlock FontTypography="Caption" Text="{Binding Type}" />
+                                </Border>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Zones}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:ZoneItem}">
+                                        <Grid MinHeight="44">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox
+                                                VerticalAlignment="Center"
+                                                Content="{Binding Name}"
+                                                IsChecked="{Binding Selected}"
+                                                IsEnabled="{Binding CanSelect}" />
+
+                                            <!-- Addressable header: editable LED count -->
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal"
+                                                Visibility="{Binding Resizable, Converter={StaticResource BoolToVisibility}}">
+                                                <ui:NumberBox
+                                                    Width="130"
+                                                    AutomationProperties.Name="{Binding Name, StringFormat='LED count for {0}'}"
+                                                    ClearButtonEnabled="False"
+                                                    Maximum="{Binding Max}"
+                                                    MaxDecimalPlaces="0"
+                                                    Minimum="{Binding Min}"
+                                                    SpinButtonPlacementMode="Inline"
+                                                    ToolTip="{Binding RangeHint}"
+                                                    Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}"
+                                                    Value="{Binding Leds, Mode=OneTime}" />
+                                                <ui:TextBlock Margin="8,0,12,0" VerticalAlignment="Center" Text="LEDs" />
+                                                <ui:Button
+                                                    MinWidth="64"
+                                                    Appearance="Primary"
+                                                    Command="{Binding SaveCommand}"
+                                                    Content="Save"
+                                                    Visibility="{Binding IsDirty, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+
+                                            <!-- Fixed zone -->
+                                            <ui:TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                Text="{Binding LedsLabel}"
+                                                Visibility="{Binding Fixed, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ui:Card Margin="0,8,0,0" Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon Margin="0,0,12,0" FontSize="20" Symbol="Info24" />
+                <ui:TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource Hint}"
+                    Text="Missing RAM or some motherboard lighting? Those need the free PawnIO driver, with OpenRGB running as administrator." />
+                <ui:Button
+                    Grid.Column="2"
+                    Margin="12,0,0,0"
+                    Command="{Binding OpenPawnIoCommand}"
+                    Content="Get PawnIO"
+                    Icon="{ui:SymbolIcon Open24}" />
+            </Grid>
+        </ui:Card>
+    </StackPanel>
+</Page>
