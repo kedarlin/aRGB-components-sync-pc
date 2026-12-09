@@ -52,6 +52,24 @@
             </Grid>
         </ui:Card>
 
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Performance" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel Margin="0,0,220,0">
+                    <ui:TextBlock Text="Animation frame rate" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="How often moving effects and music sync update your lights. 30 fps looks smooth and uses about half the processor time of 60." />
+                </StackPanel>
+                <ComboBox
+                    MinWidth="200"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Animation frame rate"
+                    DisplayMemberPath="Label"
+                    ItemsSource="{Binding FrameRates}"
+                    SelectedItem="{Binding SelectedFrameRate}" />
+            </Grid>
+        </ui:Card>
+
         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Experimental" />
         <ui:Card Style="{StaticResource SettingRow}">
             <Grid>

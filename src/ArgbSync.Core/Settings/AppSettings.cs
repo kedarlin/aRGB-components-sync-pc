@@ -20,6 +20,9 @@ public sealed class AppSettings
     /// <summary>0-100. Static brightness, and the ceiling while music sync runs.</summary>
     public int Brightness { get; set; } = 100;
 
+    /// <summary>How often the lights update: 30 (lighter on the PC) or 60 (smoother) frames per second.</summary>
+    public int FrameRate { get; set; } = 30;
+
     public LightingMode Mode { get; set; } = LightingMode.Static;
 
     /// <summary>The color for Static and Breathing; its whiteness also softens the rainbow modes.</summary>

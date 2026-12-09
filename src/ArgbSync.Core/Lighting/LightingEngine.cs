@@ -15,7 +15,6 @@ namespace ArgbSync.Core.Lighting;
 /// </summary>
 public sealed class LightingEngine : IDisposable
 {
-    private const int FramesPerSecond = 60;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(3);
 
     private readonly RgbController _rgb;
@@ -31,6 +30,7 @@ public sealed class LightingEngine : IDisposable
     private volatile bool _forceRepaint = true;
     private volatile bool _gpuScanNeeded = true;
     private volatile int _brightness;
+    private volatile int _frameRate;
     private volatile LightingOptions _options;
     private volatile bool _visualizerOn;
     private volatile string? _error;
@@ -46,6 +46,7 @@ public sealed class LightingEngine : IDisposable
         _host = host;
         _gpus = gpus;
         _brightness = settings.Get(s => s.Brightness);
+        _frameRate = SupportedFrameRate(settings.Get(s => s.FrameRate));
         _options = settings.Get(s => s.Lighting);
         _capture = new LoopbackCapture(_ring);
         _capture.Failed += OnCaptureFailed;
@@ -56,6 +57,9 @@ public sealed class LightingEngine : IDisposable
     public event Action? StateChanged;
 
     public int Brightness => _brightness;
+
+    /// <summary>Frames per second the lights are updated at: 30 or 60.</summary>
+    public int FrameRate => _frameRate;
 
     public LightingOptions Options => _options;
 
@@ -87,6 +91,20 @@ public sealed class LightingEngine : IDisposable
         _brightness = Math.Clamp(percent, 0, 100);
         _settings.Update(s => s.Brightness = _brightness);
     }
+
+    /// <summary>
+    /// Sets how often the lights update, from the next frame. 30 fps is plenty for these effects and halves
+    /// the work, which matters most for graphics cards driven directly: each of their updates keeps the
+    /// processor busy for over a millisecond.
+    /// </summary>
+    public void SetFrameRate(int framesPerSecond)
+    {
+        _frameRate = SupportedFrameRate(framesPerSecond);
+        _settings.Update(s => s.FrameRate = _frameRate);
+    }
+
+    /// <summary>60 for 60 or more, otherwise 30: the two rates the app offers.</summary>
+    public static int SupportedFrameRate(int framesPerSecond) => framesPerSecond >= 60 ? 60 : 30;
 
     /// <summary>
     /// Changes mode, color or speed from the next frame. Not saved here: the color wheel sends
@@ -167,12 +185,11 @@ public sealed class LightingEngine : IDisposable
 
     private void Run()
     {
-        // Windows sleeps in ~16 ms steps by default, too coarse for a steady 60 fps
+        // Windows sleeps in ~16 ms steps by default, too coarse for a steady 30 or 60 fps
         _ = TimeBeginPeriod(1);
         try
         {
             var samples = new double[BassAnalyzer.FftSize];
-            var period = TimeSpan.FromSeconds(1.0 / FramesPerSecond);
             var clock = Stopwatch.StartNew();
             var last = clock.Elapsed;
             var next = last;
@@ -201,7 +218,8 @@ public sealed class LightingEngine : IDisposable
                 var seconds = now.TotalSeconds;
                 PaintFrame((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity));
 
-                next += period;
+                // Read every frame so a frame rate change in Settings applies right away
+                next += TimeSpan.FromSeconds(1.0 / _frameRate);
                 var wait = next - clock.Elapsed;
                 if (wait > TimeSpan.Zero) Thread.Sleep(wait);
                 else next = clock.Elapsed; // fell behind (e.g. a reconnect): don't try to catch up

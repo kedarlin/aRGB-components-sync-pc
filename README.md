@@ -12,6 +12,7 @@ Make your PC's RGB lighting pulse to the music, from one native Windows app. It 
 - **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (one rainbow that flows across all your lights, from the fans and strips into the graphics card), with a speed setting for the moving ones.
 - **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). It works on top of any effect, so a rainbow wave can pulse to the beat too. Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
 - **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, the slider sets how bright the beats get.
+- **Light on your PC**: animations run at 30 fps by default, which looks smooth and uses about half the processor time. Switch to 60 fps in Settings → Performance.
 - **Works with your hardware, not one board**: lists every RGB device OpenRGB finds. Choose which lights to control, and set how many LEDs are on each addressable (ARGB) header.
 - **Graphics cards OpenRGB doesn't list yet (experimental)**: turn on Settings → *Find unlisted graphics cards* to light ASUS NVIDIA cards that OpenRGB doesn't recognize yet, such as new models. The app first checks the card's lighting chip by only reading from it, and controls it only if the check passes.
 - **"My device isn't listed" report**: on the Devices page, one click gathers your hardware's model ids (no serial numbers) for a GitHub issue, so support can be added.
@@ -105,7 +106,7 @@ This downloads OpenRGB if needed, publishes the app self-contained, and uses [Ve
 aRGB Sync (one process)
  ├─ OpenRgbHost      starts the bundled OpenRGB headless on 127.0.0.1:6742, or reuses one already running
  ├─ RgbController    talks to OpenRGB over its SDK (OpenRGB.NET): devices, zones, LED counts, colors
- ├─ LightingEngine   one 60 fps loop that owns the lights: renders the chosen effect (Effects),
+ ├─ LightingEngine   one loop (30 or 60 fps) that owns the lights: renders the chosen effect (Effects),
  │                   scaled by brightness and, in music sync, by the beat pulse
  │    └─ LoopbackCapture + BassAnalyzer   system audio (NAudio, WASAPI loopback) → FFT → bass pulse
  ├─ DirectGpuLights  experimental: drives graphics cards OpenRGB doesn't list yet (ASUS Aura chip,
