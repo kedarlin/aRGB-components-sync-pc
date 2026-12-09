@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ArgbSync.Core.Settings;
@@ -69,6 +69,7 @@ public sealed class SettingsStore
             settings.ZoneSizes ??= [];
             settings.IgnoredSoftware ??= [];
             settings.PausedSoftware ??= [];
+            settings.SavedColors ??= [];
             settings.Brightness = Math.Clamp(settings.Brightness, 0, 100);
             if (source != path) Log.Info($"Imported settings from {source}");
             return settings;

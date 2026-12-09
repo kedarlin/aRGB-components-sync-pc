@@ -1,3 +1,6 @@
+﻿using System.Text.Json.Serialization;
+using ArgbSync.Core.Lighting;
+
 namespace ArgbSync.Core.Settings;
 
 public enum AppTheme
@@ -16,6 +19,24 @@ public sealed class AppSettings
 {
     /// <summary>0-100. Static brightness, and the ceiling while music sync runs.</summary>
     public int Brightness { get; set; } = 100;
+
+    public LightingMode Mode { get; set; } = LightingMode.Static;
+
+    /// <summary>The color for Static and Breathing; its whiteness also softens the rainbow modes.</summary>
+    public ColorChoice Color { get; set; } = ColorChoice.Pink;
+
+    /// <summary>1-10, for the animated modes.</summary>
+    public int Speed { get; set; } = LightingOptions.Default.Speed;
+
+    /// <summary>Colors the user saved to the palette, newest first.</summary>
+    public List<ColorChoice> SavedColors { get; set; } = [];
+
+    [JsonIgnore]
+    public LightingOptions Lighting
+    {
+        get => new(Mode, Color.Normalized(), Math.Clamp(Speed, LightingOptions.MinSpeed, LightingOptions.MaxSpeed));
+        set => (Mode, Color, Speed) = (value.Mode, value.Color, value.Speed);
+    }
 
     /// <summary>Turn music sync back on at launch if it was on when the app closed.</summary>
     public bool VisualizerOn { get; set; }

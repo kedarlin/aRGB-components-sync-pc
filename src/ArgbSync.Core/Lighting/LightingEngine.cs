@@ -9,7 +9,7 @@ namespace ArgbSync.Core.Lighting;
 
 /// <summary>
 /// Owns the lights: one background loop computes every frame and sends it through
-/// <see cref="RgbController"/>. Static color and music sync are both just ways of computing a frame,
+/// <see cref="RgbController"/>. Every mode, with or without music sync, is just a way of computing a frame,
 /// so there is never a second writer fighting the first.
 /// </summary>
 public sealed class LightingEngine : IDisposable
@@ -28,6 +28,7 @@ public sealed class LightingEngine : IDisposable
     private volatile bool _stop;
     private volatile bool _forceRepaint = true;
     private volatile int _brightness;
+    private volatile LightingOptions _options;
     private volatile bool _visualizerOn;
     private volatile string? _error;
     private volatile string? _audioError;
@@ -41,6 +42,7 @@ public sealed class LightingEngine : IDisposable
         _settings = settings;
         _host = host;
         _brightness = settings.Get(s => s.Brightness);
+        _options = settings.Get(s => s.Lighting);
         _capture = new LoopbackCapture(_ring);
         _capture.Failed += OnCaptureFailed;
         _capture.DeviceChanged += () => StateChanged?.Invoke();
@@ -50,6 +52,8 @@ public sealed class LightingEngine : IDisposable
     public event Action? StateChanged;
 
     public int Brightness => _brightness;
+
+    public LightingOptions Options => _options;
 
     public bool VisualizerOn => _visualizerOn;
 
@@ -79,6 +83,12 @@ public sealed class LightingEngine : IDisposable
         _brightness = Math.Clamp(percent, 0, 100);
         _settings.Update(s => s.Brightness = _brightness);
     }
+
+    /// <summary>
+    /// Changes mode, color or speed from the next frame. Not saved here: the color wheel sends
+    /// many changes per second while dragging, so callers save once the user settles.
+    /// </summary>
+    public void SetLighting(LightingOptions options) => _options = options with { Color = options.Color.Normalized() };
 
     /// <summary>Turns music sync on or off. Returns false, with <see cref="AudioError"/> set, if audio can't be captured.</summary>
     public bool SetVisualizer(bool on)
@@ -150,12 +160,13 @@ public sealed class LightingEngine : IDisposable
                 var frameTime = now - last;
                 last = now;
 
-                var color = ColorMath.Scale(ColorMath.BaseColor, ColorMath.BrightnessFactor(_brightness));
+                // Music sync scales whatever the mode draws, with brightness as the ceiling
+                var intensity = ColorMath.BrightnessFactor(_brightness);
                 if (_visualizerOn)
                 {
                     var sinceAudio = _ring.CopyTo(samples);
                     _analyzer.Process(samples, _ring.SampleRate, sinceAudio, frameTime);
-                    color = ScaleDown(color, _analyzer.Value);
+                    intensity *= _analyzer.Value;
                     SetLevel(_analyzer.Level);
                 }
                 else
@@ -163,7 +174,9 @@ public sealed class LightingEngine : IDisposable
                     SetLevel(0);
                 }
 
-                PaintFrame(color);
+                var options = _options;
+                var seconds = now.TotalSeconds;
+                PaintFrame((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity));
 
                 next += period;
                 var wait = next - clock.Elapsed;
@@ -171,11 +184,13 @@ public sealed class LightingEngine : IDisposable
                 else next = clock.Elapsed; // fell behind (e.g. a reconnect): don't try to catch up
             }
 
-            // Leave the lights on the static color, not wherever the last beat left them
+            // Leave the lights at full brightness, not wherever the last beat left them
             try
             {
-                var final = ColorMath.Scale(ColorMath.BaseColor, ColorMath.BrightnessFactor(_brightness));
-                _rgb.Paint((_, leds) => leds.Fill(final), force: true);
+                var options = _options;
+                var seconds = clock.Elapsed.TotalSeconds;
+                var intensity = ColorMath.BrightnessFactor(_brightness);
+                _rgb.Paint((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity), force: true);
             }
             catch (UserFacingException)
             {
@@ -187,14 +202,14 @@ public sealed class LightingEngine : IDisposable
         }
     }
 
-    private void PaintFrame(Color color)
+    private void PaintFrame(ZoneFiller fill)
     {
         if (Stopwatch.GetTimestamp() < Interlocked.Read(ref _retryAt)) return;
         try
         {
             var force = _forceRepaint;
             _forceRepaint = false;
-            _rgb.Paint((_, leds) => leds.Fill(color), force);
+            _rgb.Paint(fill, force);
             if (_error is not null || !_connected)
             {
                 _error = null;
@@ -233,10 +248,6 @@ public sealed class LightingEngine : IDisposable
         }
     }
 
-    /// <summary>Music-sync dimming truncates like the Python version did, so beats never round up.</summary>
-    private static Color ScaleDown(Color c, double factor) =>
-        new((byte)(c.R * factor), (byte)(c.G * factor), (byte)(c.B * factor));
-
     private void SetLevel(double level) => Interlocked.Exchange(ref _level, BitConverter.DoubleToInt64Bits(level));
 
     public void Dispose()
@@ -245,6 +256,8 @@ public sealed class LightingEngine : IDisposable
         _thread?.Join(TimeSpan.FromSeconds(2));
         _capture.Failed -= OnCaptureFailed;
         _capture.Dispose();
+        // The UI saves color changes after a short pause; this catches one made just before quitting
+        _settings.Update(s => s.Lighting = _options);
     }
 
     [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]

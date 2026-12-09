@@ -102,7 +102,7 @@ public class ColorMathTests
 
     [Fact]
     public void Scaling_rounds_to_nearest() =>
-        Assert.Equal(new Color(128, 2, 128), ColorMath.Scale(ColorMath.BaseColor, 0.5));
+        Assert.Equal(new Color(128, 2, 128), ColorMath.Scale(new Color(255, 3, 255), 0.5));
 }
 
 public class VendorScanTests
