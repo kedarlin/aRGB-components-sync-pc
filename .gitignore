@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+node_modules/
+.claude/
+
+# build outputs
+app/build/
+app/dist/
+backend/build/
+backend/dist/
+*.spec
+
+# downloaded by app/scripts/fetch-openrgb.ps1 at build time
+app/vendor/
+
+# per-user runtime state
+backend/settings.json
