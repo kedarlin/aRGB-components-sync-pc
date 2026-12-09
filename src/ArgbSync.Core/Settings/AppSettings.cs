@@ -20,6 +20,9 @@ public sealed class AppSettings
     /// <summary>0-100. Static brightness, and the ceiling while music sync runs.</summary>
     public int Brightness { get; set; } = 100;
 
+    /// <summary>How often the lights update: 30 (lighter on the PC) or 60 (smoother) frames per second.</summary>
+    public int FrameRate { get; set; } = 30;
+
     public LightingMode Mode { get; set; } = LightingMode.Static;
 
     /// <summary>The color for Static and Breathing; its whiteness also softens the rainbow modes.</summary>
@@ -51,6 +54,9 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
 
     public AppTheme Theme { get; set; } = AppTheme.Dark;
+
+    /// <summary>Look for graphics cards OpenRGB doesn't list yet and drive them directly. Off unless the user opts in.</summary>
+    public bool ExperimentalGpu { get; set; }
 
     /// <summary>Vendor software ids whose warning the user dismissed.</summary>
     public List<string> IgnoredSoftware { get; set; } = [];

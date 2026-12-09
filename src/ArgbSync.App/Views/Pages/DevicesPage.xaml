@@ -36,7 +36,7 @@
 
         <StackPanel Visibility="{Binding Loading, Converter={StaticResource BoolToVisibility}}" Orientation="Horizontal" Margin="0,8">
             <ui:ProgressRing Width="20" Height="20" IsIndeterminate="True" />
-            <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Looking for devicesâ€¦" />
+            <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="Looking for devices…" />
         </StackPanel>
         <ui:TextBlock
             Margin="0,8"
@@ -60,6 +60,11 @@
                                     <ui:TextBlock FontTypography="Caption" Text="{Binding Type}" />
                                 </Border>
                             </StackPanel>
+                            <ui:TextBlock
+                                Margin="0,-4,0,8"
+                                Style="{StaticResource Hint}"
+                                Text="{Binding Note}"
+                                Visibility="{Binding Note, Converter={StaticResource NotNullToVisibility}}" />
                             <ItemsControl ItemsSource="{Binding Zones}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:ZoneItem}">
@@ -137,6 +142,61 @@
                     Content="Get PawnIO"
                     Icon="{ui:SymbolIcon Open24}" />
             </Grid>
+        </ui:Card>
+
+        <!-- Missing device: a report of hardware ids the user can send, so support can be added -->
+        <ui:Card Margin="0,8,0,0" Padding="16,12">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Margin="0,0,12,0" FontSize="20" Symbol="QuestionCircle24" />
+                    <ui:TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource Hint}"
+                        Text="Device not listed? Create a report of your hardware's model ids (no serial numbers) and send it to us, so support can be added." />
+                    <ui:Button
+                        Grid.Column="2"
+                        Margin="12,0,0,0"
+                        Command="{Binding CreateReportCommand}"
+                        Content="My device isn't listed"
+                        Icon="{ui:SymbolIcon DocumentSearch24}" />
+                </Grid>
+                <ui:TextBlock
+                    Margin="0,10,0,0"
+                    Style="{StaticResource Hint}"
+                    Text="{Binding ReportStatus}"
+                    Visibility="{Binding ReportStatus, Converter={StaticResource NotNullToVisibility}}" />
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding HasReport, Converter={StaticResource BoolToVisibility}}">
+                    <ui:TextBox
+                        Height="220"
+                        AutomationProperties.Name="Hardware report"
+                        ClearButtonEnabled="False"
+                        FontFamily="Consolas"
+                        FontSize="12"
+                        HorizontalScrollBarVisibility="Auto"
+                        IsReadOnly="True"
+                        Text="{Binding Report, Mode=OneWay}"
+                        TextWrapping="NoWrap"
+                        VerticalScrollBarVisibility="Auto" />
+                    <StackPanel Margin="0,10,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                        <ui:Button
+                            Margin="0,0,8,0"
+                            Command="{Binding CopyReportCommand}"
+                            Content="Copy"
+                            Icon="{ui:SymbolIcon Copy24}" />
+                        <ui:Button
+                            Appearance="Primary"
+                            Command="{Binding ReportOnGitHubCommand}"
+                            Content="Report on GitHub"
+                            Icon="{ui:SymbolIcon Open24}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
         </ui:Card>
     </StackPanel>
 </Page>

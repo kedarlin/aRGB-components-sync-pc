@@ -17,6 +17,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         var store = new SettingsStore(PathOf("settings.json"));
         Assert.Equal(100, store.Get(s => s.Brightness));
+        Assert.Equal(30, store.Get(s => s.FrameRate));
         Assert.Equal(AppTheme.Dark, store.Get(s => s.Theme));
         Assert.True(store.Get(s => s.CloseToTray));
         Assert.Null(store.Get(s => s.Targets));
@@ -41,6 +42,15 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(8, reloaded.Get(s => s.ZoneSizes["a|b|c"]));
         Assert.Contains("\"zone_sizes\"", File.ReadAllText(path));
     }
+
+    [Theory]
+    [InlineData(30, 30)]
+    [InlineData(60, 60)]
+    [InlineData(0, 30)]
+    [InlineData(45, 30)]
+    [InlineData(144, 60)]
+    public void Frame_rate_is_30_or_60(int asked, int expected) =>
+        Assert.Equal(expected, LightingEngine.SupportedFrameRate(asked));
 
     [Fact]
     public void Imports_the_Electron_versions_file_once()

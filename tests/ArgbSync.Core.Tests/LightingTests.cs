@@ -53,7 +53,7 @@ public class EffectsTests
     private static Color[] Render(LightingOptions options, double seconds, double intensity = 1, int leds = 8)
     {
         var buffer = new Color[leds];
-        Effects.Render(options, seconds, new ZoneSlot(0, 1, leds), buffer, intensity);
+        Effects.Render(options, seconds, new ZoneSlot(0, leds, leds), buffer, intensity);
         return buffer;
     }
 
@@ -99,6 +99,32 @@ public class EffectsTests
         Assert.Equal(6, leds.Distinct().Count());
         Assert.Equal(new Color(255, 0, 0), leds[0]);
         Assert.Equal(new Color(0, 255, 255), leds[3]);
+    }
+
+    [Fact]
+    public void Rainbow_wave_continues_from_one_zone_into_the_next()
+    {
+        // Fans with 3 LEDs, then a graphics card with 3: the card carries on where the fans stop
+        var options = Options(LightingMode.RainbowWave);
+        var fans = new Color[3];
+        var card = new Color[3];
+        Effects.Render(options, 0, new ZoneSlot(0, 3, 6), fans, 1);
+        Effects.Render(options, 0, new ZoneSlot(3, 3, 6), card, 1);
+
+        Assert.Equal(Render(options, 0, leds: 6), fans.Concat(card).ToArray());
+        Assert.Equal(new Color(0, 255, 255), card[0]); // halfway round the wheel
+    }
+
+    [Fact]
+    public void Rainbow_cycle_shows_the_same_color_in_every_zone()
+    {
+        var options = Options(LightingMode.RainbowCycle);
+        var fans = new Color[8];
+        var card = new Color[4];
+        Effects.Render(options, 1.7, new ZoneSlot(0, 8, 12), fans, 1);
+        Effects.Render(options, 1.7, new ZoneSlot(8, 4, 12), card, 1);
+
+        Assert.Single(fans.Concat(card).Distinct());
     }
 
     [Fact]

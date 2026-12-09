@@ -9,6 +9,10 @@ It ships with the following third-party software.
 - License: GNU General Public License v2.0 or later; full text in `OpenRGB-GPL-2.0.txt`.
 - Source code: https://codeberg.org/OpenRGB/OpenRGB/releases/tag/release_1.1
 
+The experimental graphics card lighting (`src/ArgbSync.Core/Gpu`) is written for aRGB Sync, but the
+lighting chip's register map, its identity test and the NVIDIA I2C request layout come from OpenRGB's
+ENE SMBus and NvAPI support (GPL-2.0-or-later, Copyright the OpenRGB contributors).
+
 ## Libraries built into the app
 
 | Library | Used for | License |
@@ -19,4 +23,5 @@ It ships with the following third-party software.
 | [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) | Tray icon | MIT |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | UI data binding helpers | MIT |
 | [Velopack](https://github.com/velopack/velopack) | Installer and updates | MIT |
+| [System.Management](https://github.com/dotnet/runtime) | Reading hardware ids for the "my device isn't listed" report | MIT |
 | [.NET runtime and WPF](https://github.com/dotnet/runtime) | Runs the app (bundled, so users install nothing) | MIT |

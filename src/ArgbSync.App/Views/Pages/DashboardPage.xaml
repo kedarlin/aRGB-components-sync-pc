@@ -79,6 +79,7 @@
                                     Command="{Binding DataContext.Conflicts.IgnoreCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                     CommandParameter="{Binding Id}"
                                     Content="Ignore"
+                                    ToolTip="Hide this warning. The program keeps running, so your lights can still lag or flicker."
                                     Visibility="{Binding Running, Converter={StaticResource BoolToVisibility}}" />
                                 <ui:Button
                                     Command="{Binding DataContext.Conflicts.ResumeCommand, RelativeSource={RelativeSource AncestorType=Page}}"

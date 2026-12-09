@@ -2,13 +2,20 @@
 
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
+![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, memory, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.svg)
+
+![The aRGB Sync dashboard: color wheel, effects, brightness and music sync](docs/images/dashboard.png)
+
 ## Features
 
 - **Any color**: pick it on a color wheel (the middle is white, the edge is pure color), from preset swatches, or by typing a hex code like `#FF8800`. Save up to 8 favorites to your own palette.
-- **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (a rainbow that rotates around each fan or strip), with a speed setting for the moving ones.
+- **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (one rainbow that flows across all your lights, from the fans and strips into the graphics card), with a speed setting for the moving ones.
 - **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). It works on top of any effect, so a rainbow wave can pulse to the beat too. Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
 - **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, the slider sets how bright the beats get.
+- **Light on your PC**: animations run at 30 fps by default, which looks smooth and uses about half the processor time. Switch to 60 fps in Settings → Performance.
 - **Works with your hardware, not one board**: lists every RGB device OpenRGB finds. Choose which lights to control, and set how many LEDs are on each addressable (ARGB) header.
+- **Graphics cards OpenRGB doesn't list yet (experimental)**: turn on Settings → *Find unlisted graphics cards* to light ASUS NVIDIA cards that OpenRGB doesn't recognize yet, such as new models. The app first checks the card's lighting chip by only reading from it, and controls it only if the check passes.
+- **"My device isn't listed" report**: on the Devices page, one click gathers your hardware's model ids (no serial numbers) for a GitHub issue, so support can be added.
 - **Handles vendor RGB software**: detects programs that fight for the same lights (MSI Mystic Light, ASUS Armoury Crate / Aura, Corsair iCUE, Logitech G HUB, NZXT CAM, Gigabyte RGB Fusion, SignalRGB) and offers to pause them.
 - **Runs in the background**: closing the window keeps your lights going from the tray, and it can start with Windows.
 - **Dark, light or your Windows theme**, with the Windows 11 look.
@@ -43,6 +50,8 @@ A banner like *"MSI Mystic Light is running"* means another RGB program is also 
 ### Lights missing?
 
 RAM and some motherboard lighting need the free [PawnIO](https://pawnio.eu) driver, and OpenRGB running as administrator (for example, OpenRGB's own installer with the background-service option). USB lighting controllers, fans on ARGB headers, keyboards and mice work without it.
+
+Graphics card missing? If it's an ASUS NVIDIA card, try Settings → *Find unlisted graphics cards*. Otherwise, or if that doesn't find it, click **My device isn't listed** at the bottom of the Devices page. It builds a report of your hardware's model ids that you can review, then send as a GitHub issue. New devices are added to OpenRGB this way, which helps every OpenRGB user.
 
 ## Troubleshooting
 
@@ -97,9 +106,11 @@ This downloads OpenRGB if needed, publishes the app self-contained, and uses [Ve
 aRGB Sync (one process)
  ├─ OpenRgbHost      starts the bundled OpenRGB headless on 127.0.0.1:6742, or reuses one already running
  ├─ RgbController    talks to OpenRGB over its SDK (OpenRGB.NET): devices, zones, LED counts, colors
- ├─ LightingEngine   one 60 fps loop that owns the lights: renders the chosen effect (Effects),
+ ├─ LightingEngine   one loop (30 or 60 fps) that owns the lights: renders the chosen effect (Effects),
  │                   scaled by brightness and, in music sync, by the beat pulse
  │    └─ LoopbackCapture + BassAnalyzer   system audio (NAudio, WASAPI loopback) → FFT → bass pulse
+ ├─ DirectGpuLights  experimental: drives graphics cards OpenRGB doesn't list yet (ASUS Aura chip,
+ │                   over the NVIDIA driver's I2C access), after a read-only identity check
  ├─ VendorSoftwareService   finds and pauses vendor RGB software
  └─ WPF window (WPF-UI) + tray icon
 ```
@@ -111,6 +122,8 @@ src/
   ArgbSync.Core/        Everything that isn't UI
     Audio/              Loopback capture, FFT, bass analysis
     Lighting/           The lighting loop, effects and color math
+    Diagnostics/        The "my device isn't listed" hardware report
+    Gpu/                Experimental direct graphics card lighting
     OpenRgb/            OpenRGB connection, device list, bundled-OpenRGB startup
     Settings/           settings.json load/save
     Vendors/            Vendor RGB software detection and pause/resume

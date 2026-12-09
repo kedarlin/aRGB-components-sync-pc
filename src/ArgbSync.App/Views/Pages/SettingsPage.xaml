@@ -52,8 +52,43 @@
             </Grid>
         </ui:Card>
 
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Performance" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel Margin="0,0,220,0">
+                    <ui:TextBlock Text="Animation frame rate" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="How often moving effects and music sync update your lights. 30 fps looks smooth and uses about half the processor time of 60." />
+                </StackPanel>
+                <ComboBox
+                    MinWidth="200"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Animation frame rate"
+                    DisplayMemberPath="Label"
+                    ItemsSource="{Binding FrameRates}"
+                    SelectedItem="{Binding SelectedFrameRate}" />
+            </Grid>
+        </ui:Card>
+
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Experimental" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel Margin="0,0,80,0">
+                    <ui:TextBlock Text="Find unlisted graphics cards" />
+                    <ui:TextBlock
+                        Style="{StaticResource Hint}"
+                        Text="Lights ASUS NVIDIA graphics cards that OpenRGB doesn't recognize yet. aRGB Sync first checks the card's lighting chip by only reading from it, and controls it only if the check passes. Turn this off if anything looks wrong." />
+                </StackPanel>
+                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Find unlisted graphics cards" IsChecked="{Binding ExperimentalGpu}" />
+            </Grid>
+        </ui:Card>
+
         <StackPanel Visibility="{Binding Conflicts.HasHidden, Converter={StaticResource BoolToVisibility}}">
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Hidden warnings" />
+            <ui:TextBlock
+                Margin="0,-4,0,8"
+                Style="{StaticResource Hint}"
+                Text="These programs still run and drive the same lights, which can make your lights lag, flicker or change back. Show the warning again to pause one." />
             <ItemsControl ItemsSource="{Binding Conflicts.Hidden}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vendors:VendorSoftware}">

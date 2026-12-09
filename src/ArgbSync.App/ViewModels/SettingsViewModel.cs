@@ -16,6 +16,11 @@ public sealed record ThemeOption(AppTheme Value, string Label)
     public override string ToString() => Label;
 }
 
+public sealed record FrameRateOption(int Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed partial class SettingsViewModel : ObservableObject
 {
     public const string RepoUrl = "https://github.com/kedarlin/aRGB-components-sync-pc";
@@ -32,6 +37,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedTheme = Themes.First(t => t.Value == services.Settings.Get(s => s.Theme));
         StartWithWindows = AutoStart.IsEnabled;
         CloseToTray = services.Settings.Get(s => s.CloseToTray);
+        ExperimentalGpu = services.Settings.Get(s => s.ExperimentalGpu);
+        SelectedFrameRate = FrameRates.First(f => f.Value == services.Engine.FrameRate);
     }
 
     public ConflictsViewModel Conflicts { get; }
@@ -51,6 +58,18 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool CloseToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool ExperimentalGpu { get; set; }
+
+    public IReadOnlyList<FrameRateOption> FrameRates { get; } =
+    [
+        new(30, "30 fps (lighter on your PC)"),
+        new(60, "60 fps (smoother)"),
+    ];
+
+    [ObservableProperty]
+    public partial FrameRateOption SelectedFrameRate { get; set; }
 
     public string Version => _services.Updates.CurrentVersion;
 
@@ -85,6 +104,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnCloseToTrayChanged(bool value) => _services.Settings.Update(s => s.CloseToTray = value);
 
+    partial void OnSelectedFrameRateChanged(FrameRateOption value) => _services.Engine.SetFrameRate(value.Value);
+
+    // Talking to the graphics card happens on the lighting thread; this only flips the switch
+    partial void OnExperimentalGpuChanged(bool value) => _services.Engine.SetExperimentalGpu(value);
+
     private bool UpdateIdle => !UpdateBusy;
 
     [RelayCommand(CanExecute = nameof(UpdateIdle))]
@@ -96,7 +120,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
         UpdateBusy = true;
-        UpdateStatus = "Checkingâ€¦";
+        UpdateStatus = "Checking…";
         try
         {
             _update = await _services.Updates.CheckAsync();
@@ -123,8 +147,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         UpdateBusy = true;
         try
         {
-            await _services.Updates.DownloadAsync(_update, p => UpdateStatus = $"Downloadingâ€¦ {p}%");
-            UpdateStatus = "Restartingâ€¦";
+            await _services.Updates.DownloadAsync(_update, p => UpdateStatus = $"Downloading… {p}%");
+            UpdateStatus = "Restarting…";
             // OpenRGB runs from the install folder; it must stop before its files are replaced
             App.Current.PrepareForUpdate();
             _services.Updates.ApplyAndRestart(_update);
