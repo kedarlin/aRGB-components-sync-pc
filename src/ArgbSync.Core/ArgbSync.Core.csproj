@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything that isn't UI: OpenRGB, audio, lighting, settings, vendor software.
+       Windows-only because system audio capture (WASAPI) and services are Windows APIs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ArgbSync.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="OpenRGB.NET" Version="3.1.1" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

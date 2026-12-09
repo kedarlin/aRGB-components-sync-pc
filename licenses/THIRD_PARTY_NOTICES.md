@@ -1,0 +1,22 @@
+# Third-party software
+
+aRGB Sync is licensed under the GNU General Public License v3.0 (see `LICENSE.txt`).
+It ships with the following third-party software.
+
+## OpenRGB 1.1
+
+- Bundled unmodified in the `openrgb` folder (portable Windows x64 build, commit 8e16de2).
+- License: GNU General Public License v2.0 or later; full text in `OpenRGB-GPL-2.0.txt`.
+- Source code: https://codeberg.org/OpenRGB/OpenRGB/releases/tag/release_1.1
+
+## Libraries built into the app
+
+| Library | Used for | License |
+|---|---|---|
+| [OpenRGB.NET](https://github.com/diogotr7/OpenRGB.NET) | Talking to OpenRGB | MIT |
+| [NAudio](https://github.com/naudio/NAudio) | Capturing what the PC plays | MIT |
+| [WPF-UI](https://github.com/lepoco/wpfui) | Windows 11 style controls and themes | MIT |
+| [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) | Tray icon | MIT |
+| [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | UI data binding helpers | MIT |
+| [Velopack](https://github.com/velopack/velopack) | Installer and updates | MIT |
+| [.NET runtime and WPF](https://github.com/dotnet/runtime) | Runs the app (bundled, so users install nothing) | MIT |

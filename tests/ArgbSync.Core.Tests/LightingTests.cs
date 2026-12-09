@@ -1,0 +1,137 @@
+using ArgbSync.Core.Lighting;
+using ArgbSync.Core.OpenRgb;
+using ArgbSync.Core.Settings;
+using OpenRGB.NET;
+
+namespace ArgbSync.Core.Tests;
+
+public class ColorWheelTests
+{
+    [Theory]
+    [InlineData(0, 255, 0, 0)]
+    [InlineData(60, 255, 255, 0)]
+    [InlineData(120, 0, 255, 0)]
+    [InlineData(180, 0, 255, 255)]
+    [InlineData(240, 0, 0, 255)]
+    [InlineData(300, 255, 0, 255)]
+    [InlineData(360, 255, 0, 0)]
+    [InlineData(-60, 255, 0, 255)]
+    public void Pure_hues_land_on_the_primaries(double hue, byte r, byte g, byte b) =>
+        Assert.Equal(new Color(r, g, b), ColorMath.ToRgb(new ColorChoice(hue, 0)));
+
+    [Fact]
+    public void Full_whiteness_is_white_whatever_the_hue()
+    {
+        Assert.Equal(new Color(255, 255, 255), ColorMath.ToRgb(new ColorChoice(0, 1)));
+        Assert.Equal(new Color(255, 255, 255), ColorMath.ToRgb(new ColorChoice(222, 1)));
+    }
+
+    [Fact]
+    public void Half_whiteness_is_a_pastel()
+    {
+        // Red with half its saturation: full red, half green and blue
+        Assert.Equal(new Color(255, 128, 128), ColorMath.ToRgb(new ColorChoice(0, 0.5)));
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(200, 0.3)]
+    [InlineData(300, 0.75)]
+    public void Rgb_converts_back_to_the_same_wheel_position(double hue, double whiteness)
+    {
+        var back = ColorMath.ToChoice(ColorMath.ToRgb(new ColorChoice(hue, whiteness)));
+        Assert.Equal(hue, back.Hue, 0);
+        Assert.Equal(whiteness, back.Whiteness, 2);
+    }
+
+    [Fact]
+    public void Hex_is_uppercase_with_a_hash() => Assert.Equal("#FF00FF", ColorMath.ToHex(new Color(255, 0, 255)));
+}
+
+public class EffectsTests
+{
+    private static Color[] Render(LightingOptions options, double seconds, double intensity = 1, int leds = 8)
+    {
+        var buffer = new Color[leds];
+        Effects.Render(options, seconds, new ZoneSlot(0, 1, leds), buffer, intensity);
+        return buffer;
+    }
+
+    private static LightingOptions Options(LightingMode mode, int speed = 5) => new(mode, ColorChoice.Pink, speed);
+
+    [Fact]
+    public void Static_fills_every_led_with_the_color_scaled_by_intensity()
+    {
+        Assert.All(Render(Options(LightingMode.Static), 0), c => Assert.Equal(new Color(255, 0, 255), c));
+        Assert.All(Render(Options(LightingMode.Static), 0, intensity: 0.5), c => Assert.Equal(new Color(128, 0, 128), c));
+    }
+
+    [Fact]
+    public void Breathing_goes_from_dim_to_full_and_back()
+    {
+        var options = Options(LightingMode.Breathing);
+        var period = Effects.BreathingPeriod(options.Speed);
+        Assert.Equal(Math.Round(255 * Effects.BreathingFloor), Render(options, 0)[0].R);
+        Assert.Equal(255, Render(options, period / 2)[0].R);
+        Assert.Equal(Render(options, 0)[0], Render(options, period)[0]);
+    }
+
+    [Fact]
+    public void Faster_speeds_breathe_and_rotate_faster()
+    {
+        Assert.True(Effects.BreathingPeriod(10) < Effects.BreathingPeriod(1));
+        Assert.True(Effects.DegreesPerSecond(10) > Effects.DegreesPerSecond(1));
+    }
+
+    [Fact]
+    public void Rainbow_cycle_keeps_all_leds_the_same_but_changes_over_time()
+    {
+        var options = Options(LightingMode.RainbowCycle);
+        var now = Render(options, 0);
+        Assert.All(now, c => Assert.Equal(now[0], c));
+        Assert.NotEqual(now[0], Render(options, 1)[0]);
+    }
+
+    [Fact]
+    public void Rainbow_wave_spreads_a_full_rainbow_across_the_zone()
+    {
+        var leds = Render(Options(LightingMode.RainbowWave), 0, leds: 6);
+        Assert.Equal(6, leds.Distinct().Count());
+        Assert.Equal(new Color(255, 0, 0), leds[0]);
+        Assert.Equal(new Color(0, 255, 255), leds[3]);
+    }
+
+    [Fact]
+    public void Whiteness_softens_the_rainbow_too()
+    {
+        var options = new LightingOptions(LightingMode.RainbowCycle, new ColorChoice(0, 1), 5);
+        Assert.All(Render(options, 3), c => Assert.Equal(new Color(255, 255, 255), c));
+    }
+}
+
+public sealed class LightingSettingsTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("argb-tests").FullName;
+
+    [Fact]
+    public void Mode_color_speed_and_palette_are_saved()
+    {
+        var path = Path.Combine(_dir, "settings.json");
+        new SettingsStore(path).Update(s =>
+        {
+            s.Lighting = new LightingOptions(LightingMode.RainbowWave, new ColorChoice(120, 0.25), 8);
+            s.SavedColors.Add(new ColorChoice(30, 0));
+        });
+
+        var reloaded = new SettingsStore(path);
+        Assert.Equal(new LightingOptions(LightingMode.RainbowWave, new ColorChoice(120, 0.25), 8), reloaded.Get(s => s.Lighting));
+        Assert.Equal([new ColorChoice(30, 0)], reloaded.Get(s => s.SavedColors));
+        Assert.Contains("\"rainbow_wave\"", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void Defaults_to_static_pink() =>
+        Assert.Equal(LightingOptions.Default, new SettingsStore(Path.Combine(_dir, "none.json")).Get(s => s.Lighting));
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+}

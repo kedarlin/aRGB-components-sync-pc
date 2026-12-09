@@ -1,0 +1,106 @@
+﻿<Page
+    x:Class="ArgbSync.App.Views.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vendors="clr-namespace:ArgbSync.Core.Vendors;assembly=ArgbSync.Core"
+    xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
+    Title="Settings"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+    mc:Ignorable="d">
+
+    <StackPanel Style="{StaticResource PageContent}">
+        <ui:TextBlock Style="{StaticResource PageTitle}" Text="Settings" />
+
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Appearance" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel>
+                    <ui:TextBlock Text="Theme" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="Dark by default, or follow your Windows setting" />
+                </StackPanel>
+                <ComboBox
+                    MinWidth="200"
+                    HorizontalAlignment="Right"
+                    AutomationProperties.Name="Theme"
+                    DisplayMemberPath="Label"
+                    ItemsSource="{Binding Themes}"
+                    SelectedItem="{Binding SelectedTheme}" />
+            </Grid>
+        </ui:Card>
+
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Startup and closing" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel>
+                    <ui:TextBlock Text="Start with Windows" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="Opens in the tray when you sign in, so your lights are set right away" />
+                </StackPanel>
+                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Start with Windows" IsChecked="{Binding StartWithWindows}" />
+            </Grid>
+        </ui:Card>
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel>
+                    <ui:TextBlock Text="Keep running in the tray when closed" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="Closing the window keeps your lights going. Quit from the tray icon." />
+                </StackPanel>
+                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Keep running in the tray" IsChecked="{Binding CloseToTray}" />
+            </Grid>
+        </ui:Card>
+
+        <StackPanel Visibility="{Binding Conflicts.HasHidden, Converter={StaticResource BoolToVisibility}}">
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Hidden warnings" />
+            <ItemsControl ItemsSource="{Binding Conflicts.Hidden}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vendors:VendorSoftware}">
+                        <ui:Card Style="{StaticResource SettingRow}">
+                            <Grid>
+                                <ui:TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                                <ui:Button
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding DataContext.Conflicts.UnignoreCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                    CommandParameter="{Binding Id}"
+                                    Content="Show again" />
+                            </Grid>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="Updates" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <Grid>
+                <StackPanel>
+                    <ui:TextBlock Text="{Binding Version, StringFormat='aRGB Sync {0}'}" />
+                    <ui:TextBlock Style="{StaticResource Hint}" Text="{Binding UpdateStatus}" />
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                    <ui:Button
+                        Margin="0,0,8,0"
+                        Appearance="Primary"
+                        Command="{Binding InstallUpdateCommand}"
+                        Content="Update and restart"
+                        Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Command="{Binding CheckForUpdatesCommand}" Content="Check for updates" />
+                </StackPanel>
+            </Grid>
+        </ui:Card>
+
+        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="About" />
+        <ui:Card Style="{StaticResource SettingRow}">
+            <StackPanel>
+                <ui:TextBlock TextWrapping="Wrap" Text="aRGB Sync is free, open-source software under the GNU GPL v3. It controls your lights through OpenRGB, which is bundled with it." />
+                <WrapPanel Margin="0,12,0,0">
+                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenRepoCommand}" Content="Source code" Icon="{ui:SymbolIcon Code24}" />
+                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenLicensesCommand}" Content="Licenses" Icon="{ui:SymbolIcon DocumentText24}" />
+                    <ui:Button Command="{Binding OpenLogFolderCommand}" Content="Open log folder" Icon="{ui:SymbolIcon Folder24}" />
+                </WrapPanel>
+            </StackPanel>
+        </ui:Card>
+    </StackPanel>
+</Page>

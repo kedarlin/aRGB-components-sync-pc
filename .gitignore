@@ -1,17 +1,16 @@
+# .NET build output
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+
+# downloaded by build/fetch-openrgb.ps1
+vendor/
+
+# Leftovers from the old Electron + Python app, if an old checkout left them behind
+/app/
+/backend/
 .venv/
-__pycache__/
 node_modules/
-.claude/
-
-# build outputs
-app/build/
-app/dist/
-backend/build/
-backend/dist/
-*.spec
-
-# downloaded by app/scripts/fetch-openrgb.ps1 at build time
-app/vendor/
-
-# per-user runtime state
-backend/settings.json
+__pycache__/
