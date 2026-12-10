@@ -14,10 +14,19 @@ public static class Effects
 
     /// <summary>Fills one zone's LEDs for the frame at <paramref name="seconds"/>.</summary>
     /// <param name="intensity">0-1 overall multiplier: brightness, times the beat pulse in music sync.</param>
-    public static void Render(LightingOptions options, double seconds, ZoneSlot zone, Span<Color> leds, double intensity)
+    public static void Render(LightingOptions options, double seconds, ZoneSlot zone, Span<Color> leds, double intensity,
+        Color? ambience = null)
     {
         switch (options.Mode)
         {
+            case LightingMode.Ambience:
+                {
+                    var color = ambience ?? new Color(0, 0, 0);
+                    var peak = Math.Max(color.R, Math.Max(color.G, color.B));
+                    // The screen supplies the color. The brightness slider and music sync supply its intensity.
+                    leds.Fill(peak > 8 ? ColorMath.Scale(color, intensity * 255 / peak) : new Color(0, 0, 0));
+                    break;
+                }
             case LightingMode.Breathing:
                 {
                     var phase = seconds / BreathingPeriod(options.Speed);

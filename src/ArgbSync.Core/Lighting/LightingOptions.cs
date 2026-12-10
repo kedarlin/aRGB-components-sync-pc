@@ -13,6 +13,9 @@ public enum LightingMode
 
     /// <summary>A full rainbow around each zone that rotates.</summary>
     RainbowWave,
+
+    /// <summary>The dominant color in the active window or selected video area.</summary>
+    Ambience,
 }
 
 /// <summary>

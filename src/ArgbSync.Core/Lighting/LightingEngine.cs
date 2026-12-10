@@ -36,6 +36,8 @@ public sealed class LightingEngine : IDisposable
     private volatile bool _visualizerOn;
     private volatile string? _error;
     private volatile string? _audioError;
+    private volatile bool _ambienceUnavailable;
+    private volatile AmbienceRegion? _ambienceRegion;
     private volatile bool _connected;
     private long _level; // double bits, read by the UI thread
     private long _retryAt; // Stopwatch timestamp before which painting is paused after an error
@@ -74,6 +76,10 @@ public sealed class LightingEngine : IDisposable
 
     /// <summary>Why music sync stopped, or null.</summary>
     public string? AudioError => _audioError;
+
+    public bool AmbienceUnavailable => _ambienceUnavailable;
+
+    public void SetAmbienceRegion(AmbienceRegion? region) => _ambienceRegion = region;
 
     public string? AudioDevice => _capture.DeviceName;
 
@@ -209,6 +215,9 @@ public sealed class LightingEngine : IDisposable
         try
         {
             var samples = new double[BassAnalyzer.FftSize];
+            using var ambience = new ScreenAmbience(() => _options.Mode == LightingMode.Ambience, () => _ambienceRegion);
+            Color? ambientColor = null;
+            TimeSpan? missingFrameSince = null;
             var clock = Stopwatch.StartNew();
             var last = clock.Elapsed;
             var next = last;
@@ -235,7 +244,25 @@ public sealed class LightingEngine : IDisposable
 
                 var options = _options;
                 var seconds = now.TotalSeconds;
-                PaintFrame((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity));
+                if (options.Mode == LightingMode.Ambience)
+                {
+                    ambientColor = ambience.Read(frameTime);
+                    missingFrameSince = ambientColor is null ? missingFrameSince ?? now : null;
+                }
+                else
+                {
+                    ambience.Reset();
+                    ambientColor = null;
+                    missingFrameSince = null;
+                }
+
+                var unavailable = missingFrameSince is { } since && now - since >= TimeSpan.FromMilliseconds(500);
+                if (_ambienceUnavailable != unavailable)
+                {
+                    _ambienceUnavailable = unavailable;
+                    StateChanged?.Invoke();
+                }
+                PaintFrame((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity, ambientColor));
 
                 // Read every frame so a frame rate change in Settings applies right away
                 next += TimeSpan.FromSeconds(1.0 / _frameRate);
@@ -250,7 +277,7 @@ public sealed class LightingEngine : IDisposable
                 var options = _options;
                 var seconds = clock.Elapsed.TotalSeconds;
                 var intensity = ColorMath.BrightnessFactor(_brightness);
-                PaintAll((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity), force: true);
+                PaintAll((zone, leds) => Effects.Render(options, seconds, zone, leds, intensity, ambientColor), force: true);
             }
             catch (UserFacingException)
             {

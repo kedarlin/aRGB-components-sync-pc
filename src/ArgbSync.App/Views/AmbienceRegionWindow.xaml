@@ -1,0 +1,37 @@
+<Window
+    x:Class="ArgbSync.App.Views.AmbienceRegionWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Select video area"
+    AllowsTransparency="True"
+    Background="#57000000"
+    Cursor="Cross"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Manual"
+    Topmost="True"
+    WindowStyle="None"
+    Loaded="OnLoaded"
+    MouseLeftButtonDown="OnDragStart"
+    MouseLeftButtonUp="OnDragEnd"
+    MouseMove="OnDrag"
+    PreviewKeyDown="OnKeyDown">
+    <Canvas x:Name="Surface" ClipToBounds="True">
+        <Border
+            x:Name="Instructions"
+            Canvas.Top="20"
+            Padding="14,10"
+            Background="#F0222222"
+            CornerRadius="6"
+            IsHitTestVisible="False">
+            <TextBlock Foreground="White" Text="Drag around the video. Press Esc to cancel." />
+        </Border>
+        <Rectangle
+            x:Name="Selection"
+            Fill="#2200D9FF"
+            IsHitTestVisible="False"
+            Stroke="#FF7FEBFF"
+            StrokeThickness="2"
+            Visibility="Collapsed" />
+    </Canvas>
+</Window>
