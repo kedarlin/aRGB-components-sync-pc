@@ -1,4 +1,6 @@
-﻿using System.Diagnostics;
+﻿using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using ArgbSync.Core.Settings;
 using OpenRGB.NET;
@@ -22,10 +24,18 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
 
     private static readonly TimeSpan RecheckEmpty = TimeSpan.FromSeconds(3);
 
+    /// <summary>How long OpenRGB gets to find devices again after a rescan before "no devices" counts as a problem.</summary>
+    private static readonly TimeSpan RescanGrace = TimeSpan.FromSeconds(20);
+
+    /// <summary>OpenRGB SDK packet asking the server to detect its hardware again (no payload).</summary>
+    private const uint RescanPacketId = 140;
+
     private readonly Lock _gate = new();
     private OpenRgbClient? _client;
     private List<Target>? _targets;
     private long _resolvedAt;
+    private long _rescanAt;
+    private string? _loggedTargets;
     private volatile bool _deviceListChanged;
 
     public int Port => port;
@@ -69,6 +79,7 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
                 catch (Exception e) when (IsConnectionProblem(e) && attempt == 0)
                 {
                     // Usually OpenRGB restarted under us: reconnect and try again once
+                    if (_client is not null) Log.Info($"Lost the OpenRGB connection ({(e.InnerException ?? e).Message}), reconnecting");
                     CloseClient();
                 }
                 catch (Exception e) when (e is not UserFacingException)
@@ -179,11 +190,58 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
     [GeneratedRegex("(?<=[a-z])([A-Z])")]
     private static partial Regex SplitWords();
 
+    /// <summary>
+    /// Asks OpenRGB to detect its hardware again. After sleep or Fast Startup, USB lighting controllers
+    /// reconnect underneath a running OpenRGB, which then keeps writing to connections that no longer
+    /// exist: it reports the colors as set while the lights stay unchanged. A rescan reopens them.
+    /// Sent on its own short connection, since the client library doesn't offer it. Older OpenRGB
+    /// versions that don't know the request ignore it or answer "unsupported". Returns false if
+    /// OpenRGB couldn't be reached.
+    /// </summary>
+    public bool RequestRescan(string reason)
+    {
+        try
+        {
+            using var tcp = new TcpClient();
+            using (var timeout = new CancellationTokenSource(2000))
+                tcp.ConnectAsync(Host, port, timeout.Token).AsTask().GetAwaiter().GetResult();
+            var stream = tcp.GetStream();
+            stream.Write(RescanPacket());
+            // Newer servers answer with an acknowledgement: wait briefly so closing doesn't cut the request off
+            stream.ReadTimeout = 1000;
+            try { _ = stream.Read(new byte[64]); }
+            catch (IOException) { }
+        }
+        catch (Exception e) when (e is SocketException or IOException or OperationCanceledException)
+        {
+            Log.Error($"Couldn't ask OpenRGB to look for devices again ({reason})", e);
+            return false;
+        }
+        Log.Info($"Asked OpenRGB to look for devices again ({reason})");
+        Interlocked.Exchange(ref _rescanAt, Stopwatch.GetTimestamp());
+        _deviceListChanged = true;
+        return true;
+    }
+
+    /// <summary>The 16-byte SDK header: "ORGB", device index, packet id, payload size (little-endian).</summary>
+    internal static byte[] RescanPacket()
+    {
+        var packet = new byte[16];
+        "ORGB"u8.CopyTo(packet);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(4), 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(8), RescanPacketId);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(12), 0);
+        return packet;
+    }
+
+    private bool Rescanning => Stopwatch.GetElapsedTime(Interlocked.Read(ref _rescanAt)) < RescanGrace;
+
     private List<Target> ResolveTargets()
     {
         var devices = FetchDevices();
         var picked = settings.Get(s => s.Targets?.ToHashSet());
         var targets = new List<Target>();
+        var names = new List<string>();
         foreach (var d in devices)
         {
             var zones = d.Zones.Where(z => z.LedCount > 0 && (picked is null || picked.Contains(ZoneKey(d, z)))).ToList();
@@ -191,6 +249,14 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
             // Direct control: without this, the device keeps running its own hardware effect
             Call(() => _client!.SetCustomMode(d.Index));
             targets.AddRange(zones.Select(z => new Target(d.Index, z.Index, (int)z.LedCount)));
+            names.AddRange(zones.Select(z => $"{d.Name} > {z.Name} ({z.LedCount} LEDs)"));
+        }
+        // Names only: zone keys hold serial numbers, which don't belong in a log people may share
+        var summary = names.Count == 0 ? "nothing" : string.Join(", ", names);
+        if (summary != _loggedTargets)
+        {
+            Log.Info($"OpenRGB has {devices.Length} device(s); lighting {summary}");
+            _loggedTargets = summary;
         }
         return targets;
     }
@@ -201,7 +267,9 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
         var client = Connect();
         var devices = Call(client.GetAllControllerData);
         HasGpu = devices.Any(d => d.Type == DeviceType.Gpu);
-        NothingToPaintReason = devices.Length == 0 ? "OpenRGB found no RGB devices" : NoZonesSelected;
+        NothingToPaintReason = devices.Length > 0 ? NoZonesSelected
+            : Rescanning ? "OpenRGB is looking for your devices again…"
+            : "OpenRGB found no RGB devices";
         var sizes = settings.Get(s => new Dictionary<string, int>(s.ZoneSizes));
         var resized = false;
         foreach (var d in devices)
@@ -230,7 +298,12 @@ public sealed partial class RgbController(SettingsStore settings, int port = Rgb
             throw new UserFacingException($"Can't reach OpenRGB on port {port}", e);
         }
         // OpenRGB tells clients when it rescans hardware; zones are re-resolved on the next frame
-        _client.DeviceListUpdated += (_, _) => _deviceListChanged = true;
+        _client.DeviceListUpdated += (_, _) =>
+        {
+            _deviceListChanged = true;
+            Log.Info("OpenRGB's device list changed");
+        };
+        Log.Info($"Connected to OpenRGB on port {port}");
         return _client;
     }
 

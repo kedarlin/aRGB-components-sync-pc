@@ -24,11 +24,17 @@ public sealed class OpenRgbHost(int port, string bundledExe, string configDir) :
     /// Returns once OpenRGB accepts connections. Throws a user-facing error if it can't be started.
     /// Safe to call repeatedly: a no-op while the server is up.
     /// </summary>
-    public void EnsureRunning()
+    /// <returns>True if an OpenRGB we didn't start was already running (the user's own, or a service).</returns>
+    public bool EnsureRunning()
     {
         lock (_gate)
         {
-            if (IsPortOpen(port)) return;
+            if (IsPortOpen(port))
+            {
+                if (_process is not null) return false;
+                Log.Info($"Using the OpenRGB that was already running on port {port}");
+                return true;
+            }
 
             if (!File.Exists(bundledExe))
                 throw new UserFacingException($"OpenRGB isn't running and the bundled copy is missing ({bundledExe}). Reinstall the app.");
@@ -38,7 +44,7 @@ public sealed class OpenRgbHost(int port, string bundledExe, string configDir) :
                 // We started it but it isn't listening (yet): give it the rest of the startup window
                 if (!WaitForPort(port, StartupWait))
                     throw new UserFacingException("The bundled OpenRGB started but didn't open its server port");
-                return;
+                return false;
             }
 
             // OpenRGB silently exits if its config folder doesn't exist
@@ -66,6 +72,7 @@ public sealed class OpenRgbHost(int port, string bundledExe, string configDir) :
                 var exited = _process.HasExited ? $" (it exited with code {_process.ExitCode})" : "";
                 throw new UserFacingException($"The bundled OpenRGB didn't start{exited}");
             }
+            return false;
         }
     }
 

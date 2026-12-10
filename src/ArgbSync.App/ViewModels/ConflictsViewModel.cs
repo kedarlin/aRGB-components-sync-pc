@@ -13,6 +13,7 @@ public sealed partial class ConflictsViewModel : ObservableObject
     private static readonly TimeSpan ScanInterval = TimeSpan.FromSeconds(30);
     private readonly VendorSoftwareService _vendors;
     private readonly DispatcherTimer _timer;
+    private string? _loggedScan;
 
     public ConflictsViewModel(VendorSoftwareService vendors)
     {
@@ -43,6 +44,14 @@ public sealed partial class ConflictsViewModel : ObservableObject
         try
         {
             var found = await Task.Run(_vendors.Scan);
+            // Logged when it changes (the scan repeats), so a log shows what was fighting for the lights
+            var summary = string.Join(", ", found.Select(s =>
+                s.Name + (s.Paused ? " (paused)" : s.Ignored ? " (running, warning hidden)" : s.Running ? " (running)" : "")));
+            if (summary != _loggedScan)
+            {
+                Log.Info($"Other RGB software: {(summary.Length == 0 ? "none" : summary)}");
+                _loggedScan = summary;
+            }
             Visible.Clear();
             foreach (var s in found.Where(s => s.Paused || !s.Ignored)) Visible.Add(new ConflictItem(s));
             Hidden.Clear();
@@ -58,18 +67,18 @@ public sealed partial class ConflictsViewModel : ObservableObject
     private bool CanAct => !Busy;
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task Pause(string id) => ActAsync(id, () => _vendors.Pause(id));
+    private Task Pause(string id) => ActAsync(id, "Pause", () => _vendors.Pause(id));
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task Resume(string id) => ActAsync(id, () => _vendors.Resume(id));
+    private Task Resume(string id) => ActAsync(id, "Resume", () => _vendors.Resume(id));
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task Ignore(string id) => ActAsync(id, () => _vendors.Ignore(id));
+    private Task Ignore(string id) => ActAsync(id, "Hide the warning for", () => _vendors.Ignore(id));
 
     [RelayCommand(CanExecute = nameof(CanAct))]
-    private Task Unignore(string id) => ActAsync(id, () => _vendors.Unignore(id));
+    private Task Unignore(string id) => ActAsync(id, "Show the warning again for", () => _vendors.Unignore(id));
 
-    private async Task ActAsync(string id, Action action)
+    private async Task ActAsync(string id, string verb, Action action)
     {
         Busy = true;
         Error = null;
@@ -78,9 +87,11 @@ public sealed partial class ConflictsViewModel : ObservableObject
         try
         {
             await Task.Run(action);
+            Log.Info($"{verb} {id}: done");
         }
         catch (UserFacingException e)
         {
+            Log.Info($"{verb} {id}: {e.Message}");
             Error = e.Message;
         }
         catch (Exception e)

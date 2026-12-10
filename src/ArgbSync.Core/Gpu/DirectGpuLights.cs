@@ -60,10 +60,11 @@ public sealed class DirectGpuLights(Func<IReadOnlyList<GpuBus>> findGpus)
                 var chip = existing?.Chip ?? AuraGpuChip.Identify(gpu.Bus);
                 if (chip is null)
                 {
-                    Log.Info($"Graphics card lighting: no Aura chip found on {gpu.Name} ({gpu.Ids})");
+                    // The card's name only: model ids and chip versions identify hardware, and people share logs
+                    Log.Info($"Graphics card lighting: no supported lighting chip found on {gpu.Name}");
                     continue;
                 }
-                if (existing is null) Log.Info($"Graphics card lighting: found {chip.Name} with {chip.LedCount} LEDs on {gpu.Name} ({gpu.Ids})");
+                if (existing is null) Log.Info($"Graphics card lighting: found the lighting chip, {chip.LedCount} LEDs, on {gpu.Name}");
                 found.Add(new Card(DisplayName(gpu.Name), key, chip, picked is null || picked.Contains(key)));
             }
             _cards = found;
