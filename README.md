@@ -1,5 +1,11 @@
 # aRGB Sync
 
+[![CI](https://github.com/kedarlin/aRGB-components-sync-pc/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kedarlin/aRGB-components-sync-pc/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/kedarlin/aRGB-components-sync-pc)](https://github.com/kedarlin/aRGB-components-sync-pc/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kedarlin/aRGB-components-sync-pc/total)](https://github.com/kedarlin/aRGB-components-sync-pc/releases)
+[![License: GPL-3.0](https://img.shields.io/github/license/kedarlin/aRGB-components-sync-pc)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
 ![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.jpg)
@@ -65,6 +71,8 @@ Graphics card missing? If it's an ASUS NVIDIA card, try Settings → *Find unlis
 
 ## For developers
 
+Want to contribute? Start with [CONTRIBUTING.md](CONTRIBUTING.md): it covers the branch flow, pull request rules and test builds. The short version is below.
+
 ### Prerequisites
 
 - Windows 10/11 (64-bit)
@@ -95,10 +103,10 @@ Useful environment variables while developing:
 ### Build the installer
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build/publish.ps1 -Version 1.0.1
+powershell -NoProfile -ExecutionPolicy Bypass -File build/publish.ps1
 ```
 
-This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. Upload all of them to a GitHub release tagged `v<version>`; installed copies find the update there.
+It uses the version in `Directory.Build.props` (pass `-Version x.y.z` to override). This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. Upload all of them to a GitHub release tagged `v<version>`; installed copies find the update there.
 
 ### How it fits together
 
@@ -148,6 +156,16 @@ licenses/               Third-party notices shipped with the app
 - Windows only.
 - The installer isn't code-signed, so Windows SmartScreen warns on first run.
 - Tested on an MSI Mystic Light motherboard controller. Other hardware should work wherever OpenRGB supports it, but hasn't been tested yet.
+
+## Contributing
+
+Bug reports, device reports, ideas and pull requests are all welcome.
+
+- [Report a bug](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=bug_report.yml) or [a device that isn't detected](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=device_support.yml)
+- [Suggest a feature](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=feature_request.yml)
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request
+- Please follow the [Code of Conduct](CODE_OF_CONDUCT.md)
+- Found a security problem? See [SECURITY.md](SECURITY.md) and report it privately
 
 ## License
 

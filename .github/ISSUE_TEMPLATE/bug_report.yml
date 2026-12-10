@@ -1,0 +1,89 @@
+name: Bug report
+description: Something isn't working as it should
+title: "Bug: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check the [troubleshooting table](https://github.com/kedarlin/aRGB-components-sync-pc#troubleshooting) first, and search the existing issues.
+        Lights that don't respond after sleep or restart? Update to the latest version first: newer versions recover on their own.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+      placeholder: After I turned on Rainbow wave, the fans stayed red while the graphics card changed color.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Dashboard
+        2. Choose Rainbow wave
+        3. Turn on Music sync
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: aRGB Sync version
+      description: Shown in **Settings → Updates**.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+
+  - type: dropdown
+    id: openrgb
+    attributes:
+      label: Which OpenRGB?
+      description: Shown on the Dashboard ("Connected to ...").
+      options:
+        - The OpenRGB bundled with aRGB Sync
+        - My own OpenRGB (app or service)
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware involved
+      description: Motherboard, graphics card, fans or strips, keyboard, mouse. Model names are enough; please don't include serial numbers.
+      placeholder: MSI B650 motherboard, 3 ARGB fans on JARGB 1, ASUS RTX graphics card
+    validations:
+      required: false
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Open **Settings → Open log folder** and paste the end of `app.log` here, or drag the file in.
+        Logs from version 1.1.0 or later contain no hardware ids. Older logs may: check before posting.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, a short video of the lights, other RGB software you run (Armoury Crate, Mystic Light, iCUE, SignalRGB, ...).
+    validations:
+      required: false
