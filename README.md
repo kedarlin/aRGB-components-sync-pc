@@ -109,7 +109,7 @@ Useful environment variables while developing:
 powershell -NoProfile -ExecutionPolicy Bypass -File build/publish.ps1
 ```
 
-It uses the version in `Directory.Build.props` (pass `-Version x.y.z` to override). This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. Upload all of them to a GitHub release tagged `v<version>`; installed copies find the update there.
+It uses the version in `Directory.Build.props` (pass `-Version x.y.z` to override). This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. That's for trying a build locally: real releases are built and uploaded by the Release workflow when a release PR merges into `main` (see [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-releases)).
 
 ### How it fits together
 
@@ -158,7 +158,7 @@ licenses/               Third-party notices shipped with the app
 
 - Windows only.
 - The installer isn't code-signed, so Windows SmartScreen warns on first run.
-- Tested on an MSI Mystic Light motherboard controller. Other hardware should work wherever OpenRGB supports it, but hasn't been tested yet.
+- Tested on an MSI Mystic Light motherboard controller. Users have also reported a mouse and a DualShock 4 (PS4) controller syncing. Other hardware should work wherever OpenRGB supports it.
 
 ## Contributing
 
