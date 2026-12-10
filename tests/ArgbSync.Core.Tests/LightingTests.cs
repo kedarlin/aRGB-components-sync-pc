@@ -50,6 +50,47 @@ public class ColorWheelTests
 
 public class EffectsTests
 {
+    [Theory]
+    [InlineData(1, 255, 51)]
+    [InlineData(0.5, 128, 26)]
+    [InlineData(0, 0, 0)]
+    public void Ambience_applies_the_same_requested_intensity_in_each_zone(double intensity, byte peak, byte secondary)
+    {
+        var sceneColor = new Color(0, 60, 12);
+        var first = new Color[1];
+        var last = new Color[1];
+        Effects.Render(Options(LightingMode.Ambience), 0, new ZoneSlot(0, 1, 2), first, intensity, sceneColor);
+        Effects.Render(Options(LightingMode.Ambience), 0, new ZoneSlot(1, 1, 2), last, intensity, sceneColor);
+        Assert.Equal(new Color(0, peak, secondary), first[0]);
+        Assert.Equal(first[0], last[0]);
+    }
+
+    [Fact]
+    public void Ambience_tracks_scene_changes_over_bright_player_controls()
+    {
+        var controls = new Color(255, 0, 0);
+        var bar = new Color(0, 0, 0);
+        var green = new Color(10, 65, 10);
+        var blue = new Color(10, 10, 65);
+
+        Assert.Equal(green, ScreenAmbience.DominantColor([bar, bar, controls, green, green, green, green]));
+        Assert.Equal(blue, ScreenAmbience.DominantColor([bar, bar, controls, blue, blue, blue, blue]));
+    }
+
+    [Fact]
+    public void Ambience_without_a_frame_does_not_show_the_previous_static_color()
+    {
+        Assert.All(Render(Options(LightingMode.Ambience), 0), color => Assert.Equal(new Color(0, 0, 0), color));
+    }
+
+    [Fact]
+    public void Ambience_keeps_near_black_frames_dark()
+    {
+        var leds = new Color[1];
+        Effects.Render(Options(LightingMode.Ambience), 0, new ZoneSlot(0, 1, 1), leds, 1, new Color(3, 5, 8));
+        Assert.Equal(new Color(0, 0, 0), leds[0]);
+    }
+
     private static Color[] Render(LightingOptions options, double seconds, double intensity = 1, int leds = 8)
     {
         var buffer = new Color[leds];

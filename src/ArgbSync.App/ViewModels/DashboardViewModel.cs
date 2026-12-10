@@ -60,6 +60,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial string? AudioError { get; set; }
 
     [ObservableProperty]
+    public partial bool AmbienceUnavailable { get; set; }
+
+    [ObservableProperty]
     public partial ConnectionState ConnectionState { get; set; }
 
     [ObservableProperty]
@@ -96,6 +99,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
         LightsError = engine.Error ?? (engine.Connected ? null : _services.StartupError);
         AudioError = engine.AudioError is { } audio ? $"Music sync stopped: {audio}" : null;
+        AmbienceUnavailable = engine.AmbienceUnavailable;
 
         (ConnectionState, ConnectionText) = (LightsError, engine.Connected) switch
         {

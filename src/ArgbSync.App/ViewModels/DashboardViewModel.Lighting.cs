@@ -51,7 +51,7 @@ public sealed partial class DashboardViewModel
     public ObservableCollection<ColorSwatch> SavedColors { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(UsesColor), nameof(IsAnimated), nameof(PreviewBrush), nameof(ColorHint))]
+    [NotifyPropertyChangedFor(nameof(UsesColor), nameof(UsesSpeed), nameof(IsAmbience), nameof(ShowsColorPreview), nameof(PreviewBrush), nameof(ColorHint))]
     public partial LightingMode Mode { get; set; }
 
     /// <summary>0-360, red at 0.</summary>
@@ -73,13 +73,28 @@ public sealed partial class DashboardViewModel
 
     public bool UsesColor => Mode is LightingMode.Static or LightingMode.Breathing;
 
-    public bool IsAnimated => Mode != LightingMode.Static;
+    public bool UsesSpeed => Mode is LightingMode.Breathing or LightingMode.RainbowCycle or LightingMode.RainbowWave;
+
+    public bool IsAmbience => Mode == LightingMode.Ambience;
+
+    public bool ShowsColorPreview => !IsAmbience;
+
+    [ObservableProperty]
+    public partial bool HasVideoArea { get; set; }
+
+    public void SetVideoArea(AmbienceRegion? region)
+    {
+        _services.Engine.SetAmbienceRegion(region);
+        HasVideoArea = region is not null;
+    }
 
     public string WhitenessLabel => $"{Whiteness:P0}";
 
-    public string ColorHint => UsesColor
-        ? "Drag on the wheel, or pick a swatch. The middle of the wheel is white."
-        : "Rainbow modes use every color. Whiteness still softens them toward pastel.";
+    public string ColorHint => Mode switch
+    {
+        LightingMode.Static or LightingMode.Breathing => "Drag on the wheel, or pick a swatch. The middle of the wheel is white.",
+        _ => "Rainbow modes use every color. Whiteness still softens them toward pastel."
+    };
 
     /// <summary>The picked color at full brightness, for the save button and hex box.</summary>
     public Brush CurrentBrush => ColorSwatch.ToBrush(ColorMath.ToRgb(CurrentChoice));

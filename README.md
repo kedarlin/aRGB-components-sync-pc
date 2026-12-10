@@ -47,6 +47,8 @@ To uninstall, use **Settings → Apps → Installed apps → aRGB Sync** in Wind
 3. Tick the zones you want to control. By default, every zone with LEDs is used.
 4. Back on the **Dashboard**, pick an effect and a color, set the brightness, and turn on **Music sync** if you want the lights to follow the music.
 
+For video, select **Ambience**, then choose **Select video area** and drag around the picture to exclude browser controls and sidebars. Keep that area visible and select it again if you move or resize the player. The selection lasts until you quit the app or choose **Use active window**. Turn on **Music sync** to pulse the captured colors with the beat.
+
 ### If a yellow banner appears
 
 A banner like *"MSI Mystic Light is running"* means another RGB program is also controlling your lights, and whichever wrote last wins.

@@ -16,12 +16,14 @@ try {
 
     $publish = Join-Path $root 'artifacts\publish'
     Remove-Item $publish -Recurse -Force -ErrorAction SilentlyContinue
-    dotnet publish src/ArgbSync.App -c Release -r win-x64 --self-contained true -p:Version=$Version -o $publish
+    # Keep PublishDir relative to the app project so apostrophes in the checkout path don't break MSBuild item transforms.
+    dotnet publish src/ArgbSync.App -c Release -r win-x64 --self-contained true -p:Version=$Version -p:PublishDir=../../artifacts/publish/
     if ($LASTEXITCODE) { throw "dotnet publish failed" }
 
     dotnet tool restore
     if ($LASTEXITCODE) { throw "dotnet tool restore failed" }
     dotnet vpk pack `
+        --runtime win-x64 `
         --packId aRGBSync `
         --packVersion $Version `
         --packDir $publish `
