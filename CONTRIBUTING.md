@@ -98,7 +98,7 @@ New device support usually belongs in [OpenRGB](https://codeberg.org/OpenRGB/Ope
 ## Pull requests
 
 - **Target `develop`.** PRs into `main` are for releases only.
-- **Add at least one label** (`feature`, `fix`, `docs`, `ui`, `performance`, `hardware-support`, `chore` or `breaking`) and an **assignee** (usually yourself). A check blocks the merge until both are set.
+- **Labels and an assignee.** Every PR needs at least one label (`feature`, `fix`, `docs`, `ui`, `performance`, `hardware-support`, `chore` or `breaking`) and an assignee before it can merge. GitHub only lets people with write access set these, so a maintainer adds them when reviewing. Until then the "Labels, assignee and target branch" check shows as failed: that's expected, and you don't need to do anything. If you have write access, add them yourself.
 - **A code owner must approve** before merging. Reviews are requested automatically.
 - **The Build and test check must pass.**
 - **Resolve every review conversation** before merging.
