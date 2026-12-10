@@ -1,0 +1,9 @@
+# Blank issues stay on: the app's "Report on GitHub" button opens a prefilled blank issue.
+blank_issues_enabled: true
+contact_links:
+  - name: Is my device supported by OpenRGB?
+    url: https://openrgb.org/devices.html
+    about: aRGB Sync lights everything OpenRGB supports. Check its device list.
+  - name: Security problem
+    url: https://github.com/kedarlin/aRGB-components-sync-pc/security/advisories/new
+    about: Please report security problems privately, not as an issue.

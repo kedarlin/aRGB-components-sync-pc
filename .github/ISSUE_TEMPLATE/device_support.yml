@@ -1,0 +1,57 @@
+name: Device not detected
+description: A fan, strip, graphics card, RAM, keyboard or mouse that aRGB Sync doesn't list
+title: "Device not detected: "
+labels: ["hardware-support", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **The easiest way:** in the app, open **Devices → My device isn't listed → Report on GitHub**. It fills in the model ids for you.
+
+        aRGB Sync lights what [OpenRGB](https://openrgb.org/devices.html) supports, so check that list too. If OpenRGB doesn't support your device yet, support is best added there, and we can help.
+
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Brand and model, as printed on the box or the device.
+      placeholder: ASUS TUF Gaming RTX graphics card
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Motherboard or ARGB header
+        - Graphics card
+        - RAM
+        - Fans or LED strip (on their own controller)
+        - Keyboard
+        - Mouse
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: Hardware report
+      description: |
+        Paste the report from **Devices → My device isn't listed**. It lists model ids only, no serial numbers.
+      render: markdown
+    validations:
+      required: false
+
+  - type: dropdown
+    id: vendor-app
+    attributes:
+      label: Can the maker's own app change its lighting?
+      description: For example Armoury Crate, Mystic Light, iCUE or the keyboard maker's app. If not, the lighting may be built in and not controllable by any software.
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
+    validations:
+      required: true

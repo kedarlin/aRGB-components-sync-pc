@@ -32,6 +32,13 @@
             Message="{Binding AudioError}"
             Severity="Warning" />
         <ui:InfoBar
+            Title="Ambience"
+            Margin="0,0,0,8"
+            IsClosable="False"
+            IsOpen="{Binding AmbienceUnavailable}"
+            Message="Waiting for a screen frame. Check that your video area is visible, or switch to the active window."
+            Severity="Warning" />
+        <ui:InfoBar
             Margin="0,0,0,8"
             IsClosable="False"
             IsOpen="{Binding Conflicts.Error, Converter={StaticResource NotNull}}"
@@ -136,13 +143,13 @@
                 </StackPanel>
 
                 <!-- Effect: radio buttons drawn as toggle buttons, so it reads as one segmented choice -->
-                <UniformGrid Margin="0,0,0,18" Columns="4">
+                <UniformGrid Margin="0,0,0,18" Columns="3">
                     <UniformGrid.Resources>
                         <Style BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="RadioButton">
                             <Setter Property="GroupName" Value="Effect" />
                             <Setter Property="HorizontalAlignment" Value="Stretch" />
                             <Setter Property="HorizontalContentAlignment" Value="Center" />
-                            <Setter Property="Margin" Value="0,0,6,0" />
+                            <Setter Property="Margin" Value="0,0,6,6" />
                             <Setter Property="Padding" Value="10,8" />
                         </Style>
                     </UniformGrid.Resources>
@@ -165,7 +172,6 @@
                         </StackPanel>
                     </RadioButton>
                     <RadioButton
-                        Margin="0"
                         AutomationProperties.Name="Rainbow wave"
                         IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowWave}}">
                         <StackPanel Orientation="Horizontal">
@@ -173,9 +179,30 @@
                             <TextBlock Text="Rainbow wave" />
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton
+                        AutomationProperties.Name="Ambience"
+                        IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Ambience}}">
+                        <TextBlock Text="Ambience" />
+                    </RadioButton>
                 </UniformGrid>
 
-                <Grid>
+                <StackPanel Visibility="{Binding IsAmbience, Converter={StaticResource BoolToVisibility}}">
+                    <ui:TextBlock Margin="0,0,0,8" Style="{StaticResource Hint}" Text="Select just the video picture to keep browser controls and sidebars out of the lighting." />
+                    <WrapPanel>
+                        <ui:Button Margin="0,0,8,6" Click="OnSelectVideoArea" Content="Select video area" />
+                        <ui:Button
+                            Margin="0,0,0,6"
+                            Click="OnUseActiveWindow"
+                            Content="Use active window"
+                            IsEnabled="{Binding HasVideoArea}" />
+                    </WrapPanel>
+                    <ui:TextBlock
+                        Style="{StaticResource Hint}"
+                        Text="Video area selected. Select it again if the player moves or resizes."
+                        Visibility="{Binding HasVideoArea, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+
+                <Grid Visibility="{Binding ShowsColorPreview, Converter={StaticResource BoolToVisibility}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="28" />
@@ -305,7 +332,7 @@
                             Value="{Binding Whiteness}" />
 
                         <!-- Speed, only for the moving effects -->
-                        <StackPanel Visibility="{Binding IsAnimated, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
                             <Grid Margin="0,0,0,2">
                                 <ui:TextBlock FontTypography="Caption" Text="Speed" />
                                 <ui:TextBlock HorizontalAlignment="Right" FontTypography="Caption" Text="{Binding Speed}" />
@@ -379,7 +406,8 @@
                                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="13"
-                                ToolTip="The color your lights show at this brightness" />
+                                ToolTip="The color your lights show at this brightness"
+                                Visibility="{Binding ShowsColorPreview, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                     </Grid>
                     <ui:TextBlock

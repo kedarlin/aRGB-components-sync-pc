@@ -1,0 +1,93 @@
+name: PR rules
+
+# Checks the parts of a pull request that aren't code: it needs a label and an assignee,
+# and only release PRs from develop may go into main. Re-runs when any of them change.
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize, ready_for_review, labeled, unlabeled, assigned, unassigned]
+
+permissions: {}
+
+jobs:
+  rules:
+    name: Labels, assignee and target branch
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read # to read the PR's current labels and assignees
+    steps:
+      - name: Check the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Read the PR as it is now, not as it was when the event fired. Labels and assignees are
+          # often added a moment after a PR opens, and a re-run should see them.
+          pr=$(gh api "repos/$REPO/pulls/$PR")
+          LABELS=$(jq '[.labels[].name]' <<<"$pr")
+          ASSIGNEES=$(jq '[.assignees[].login]' <<<"$pr")
+          BASE=$(jq -r '.base.ref' <<<"$pr")
+          HEAD=$(jq -r '.head.ref' <<<"$pr")
+          HEAD_REPO=$(jq -r '.head.repo.full_name // ""' <<<"$pr")
+          failed=0
+
+          if [ "$(jq length <<<"$LABELS")" -eq 0 ]; then
+            echo "::error title=Waiting for a label::A maintainer adds a label when reviewing (or add one yourself if you have write access): feature, fix, ui, performance, hardware-support, docs, chore or breaking."
+            failed=1
+          fi
+
+          if [ "$(jq length <<<"$ASSIGNEES")" -eq 0 ]; then
+            echo "::error title=Waiting for an assignee::A maintainer assigns the PR when reviewing (or assign it yourself under Assignees if you have write access)."
+            failed=1
+          fi
+
+          if [ "$BASE" = "main" ] && { [ "$HEAD" != "develop" ] || [ "$HEAD_REPO" != "$REPO" ]; }; then
+            echo "::error title=Target develop::Pull requests go into develop. Only release PRs from develop go into main. Use Edit next to the PR title to change the base branch."
+            failed=1
+          fi
+
+          if [ "$failed" -eq 0 ]; then
+            echo "Labels: $(jq -r 'join(", ")' <<<"$LABELS"); assignees: $(jq -r 'join(", ")' <<<"$ASSIGNEES"); $HEAD -> $BASE"
+          fi
+          exit "$failed"
+
+  # A release PR must raise the version: installed copies only update to a strictly higher one.
+  version:
+    name: Version bump
+    if: github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check that the version goes up
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          function Read-Version([string]$props) {
+            ([xml]$props).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          }
+          $new = Read-Version (Get-Content Directory.Build.props -Raw)
+          $old = Read-Version ((git show "$($env:BASE_SHA):Directory.Build.props") -join "`n")
+          $manifest = ([xml](Get-Content src/ArgbSync.App/app.manifest -Raw)).assembly.assemblyIdentity.version
+          $failed = $false
+
+          if ($new -notmatch '^\d+\.\d+\.\d+$') {
+            Write-Host "::error title=Use a plain version::Version in Directory.Build.props is '$new'. A release needs MAJOR.MINOR.PATCH, like 1.2.0."
+            $failed = $true
+          } elseif ([version]$new -le [version]$old) {
+            Write-Host "::error title=Bump the version::main is on $old and this PR has $new. Raise Version in Directory.Build.props (patch for fixes, minor for features, major for breaking changes)."
+            $failed = $true
+          }
+
+          if ($manifest -ne "$new.0") {
+            Write-Host "::error title=Match app.manifest::src/ArgbSync.App/app.manifest has version $manifest. Set it to $new.0 to match Directory.Build.props."
+            $failed = $true
+          }
+
+          if ($failed) { exit 1 }
+          Write-Host "Version $old -> $new"

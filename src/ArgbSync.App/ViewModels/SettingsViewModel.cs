@@ -28,6 +28,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly AppServices _services;
     private readonly Window _window;
     private UpdateInfo? _update;
+    private bool _loaded;
 
     public SettingsViewModel(AppServices services, ConflictsViewModel conflicts, Window window)
     {
@@ -36,6 +37,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Conflicts = conflicts;
         SelectedTheme = Themes.First(t => t.Value == services.Settings.Get(s => s.Theme));
         StartWithWindows = AutoStart.IsEnabled;
+        _loaded = true;
         CloseToTray = services.Settings.Get(s => s.CloseToTray);
         ExperimentalGpu = services.Settings.Get(s => s.ExperimentalGpu);
         SelectedFrameRate = FrameRates.First(f => f.Value == services.Engine.FrameRate);
@@ -91,6 +93,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnStartWithWindowsChanged(bool value)
     {
+        // Showing the current state isn't a change. Without this, opening Settings in any copy of
+        // the app (a test build in Downloads, say) would point Windows startup at that copy.
+        if (!_loaded) return;
         try
         {
             if (value) AutoStart.Enable(Environment.ProcessPath!);

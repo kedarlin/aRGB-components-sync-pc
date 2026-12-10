@@ -1,5 +1,12 @@
 # aRGB Sync
 
+[![CI](https://github.com/kedarlin/aRGB-components-sync-pc/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/kedarlin/aRGB-components-sync-pc/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/kedarlin/aRGB-components-sync-pc)](https://github.com/kedarlin/aRGB-components-sync-pc/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kedarlin/aRGB-components-sync-pc/total)](https://github.com/kedarlin/aRGB-components-sync-pc/releases)
+[![License: GPL-3.0](https://img.shields.io/github/license/kedarlin/aRGB-components-sync-pc)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Sponsor](https://img.shields.io/github/sponsors/kedarlin?label=Sponsor&logo=githubsponsors&color=ea4aaa)](https://github.com/sponsors/kedarlin)
+
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
 ![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.jpg)
@@ -40,6 +47,8 @@ To uninstall, use **Settings → Apps → Installed apps → aRGB Sync** in Wind
 3. Tick the zones you want to control. By default, every zone with LEDs is used.
 4. Back on the **Dashboard**, pick an effect and a color, set the brightness, and turn on **Music sync** if you want the lights to follow the music.
 
+For video, select **Ambience**, then choose **Select video area** and drag around the picture to exclude browser controls and sidebars. Keep that area visible and select it again if you move or resize the player. The selection lasts until you quit the app or choose **Use active window**. Turn on **Music sync** to pulse the captured colors with the beat.
+
 ### If a yellow banner appears
 
 A banner like *"MSI Mystic Light is running"* means another RGB program is also controlling your lights, and whichever wrote last wins.
@@ -64,6 +73,8 @@ Graphics card missing? If it's an ASUS NVIDIA card, try Settings → *Find unlis
 | Something else | **Settings → Open log folder** and attach `app.log` to a [GitHub issue](https://github.com/kedarlin/aRGB-components-sync-pc/issues). |
 
 ## For developers
+
+Want to contribute? Start with [CONTRIBUTING.md](CONTRIBUTING.md): it covers the branch flow, pull request rules and test builds. The short version is below.
 
 ### Prerequisites
 
@@ -95,10 +106,10 @@ Useful environment variables while developing:
 ### Build the installer
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File build/publish.ps1 -Version 1.0.1
+powershell -NoProfile -ExecutionPolicy Bypass -File build/publish.ps1
 ```
 
-This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. Upload all of them to a GitHub release tagged `v<version>`; installed copies find the update there.
+It uses the version in `Directory.Build.props` (pass `-Version x.y.z` to override). This downloads OpenRGB if needed, publishes the app self-contained, and uses [Velopack](https://velopack.io) to write `aRGBSync-win-Setup.exe`, `aRGBSync-win-Portable.zip` and the update files to `artifacts/releases/`. That's for trying a build locally: real releases are built and uploaded by the Release workflow when a release PR merges into `main` (see [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-releases)).
 
 ### How it fits together
 
@@ -147,7 +158,21 @@ licenses/               Third-party notices shipped with the app
 
 - Windows only.
 - The installer isn't code-signed, so Windows SmartScreen warns on first run.
-- Tested on an MSI Mystic Light motherboard controller. Other hardware should work wherever OpenRGB supports it, but hasn't been tested yet.
+- Tested on an MSI Mystic Light motherboard controller. Users have also reported a mouse and a DualShock 4 (PS4) controller syncing. Other hardware should work wherever OpenRGB supports it.
+
+## Contributing
+
+Bug reports, device reports, ideas and pull requests are all welcome.
+
+- [Report a bug](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=bug_report.yml) or [a device that isn't detected](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=device_support.yml)
+- [Suggest a feature](https://github.com/kedarlin/aRGB-components-sync-pc/issues/new?template=feature_request.yml)
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request
+- Please follow the [Code of Conduct](CODE_OF_CONDUCT.md)
+- Found a security problem? See [SECURITY.md](SECURITY.md) and report it privately
+
+## Support the project
+
+aRGB Sync is free and always will be. If it brightens up your setup and you'd like to help keep it going, you can [sponsor it on GitHub](https://github.com/sponsors/kedarlin). A star on the repo helps too: it makes the project easier for other people to find.
 
 ## License
 

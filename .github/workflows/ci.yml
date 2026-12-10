@@ -1,0 +1,109 @@
+name: CI
+
+# Builds and tests every pull request, and every push to develop and main. Each run publishes
+# the app as a portable test build, and links it on the pull request.
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      pull-requests: write # to post the test build link on the PR
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Test builds get a prerelease version, so they're never mistaken for a release:
+      # 1.2.0-pr.6.41 for pull request 6, 1.2.0-ci.41 for develop and main
+      - name: Work out the build version
+        id: version
+        shell: pwsh
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN: ${{ github.run_number }}
+        run: |
+          $base = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $suffix = if ($env:EVENT -eq 'pull_request') { "pr.$($env:PR).$($env:RUN)" } else { "ci.$($env:RUN)" }
+          "version=$base-$suffix" >> $env:GITHUB_OUTPUT
+
+      - name: Bundle OpenRGB
+        shell: pwsh
+        run: ./build/fetch-openrgb.ps1
+
+      - name: Test
+        run: dotnet test --project tests/ArgbSync.Core.Tests -c Release
+
+      - name: Publish the portable app
+        run: dotnet publish src/ArgbSync.App -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.version }} -o artifacts/aRGBSync
+
+      - name: Upload the test build
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: aRGBSync-${{ steps.version.outputs.version }}-win-x64
+          path: artifacts/aRGBSync
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Add the test build to the run summary
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          @"
+          ### Test build
+          [aRGB Sync $($env:VERSION)]($($env:URL)) (Windows 64-bit, portable). Unzip it and run ``aRGBSync.exe``. Kept for 14 days.
+          "@ >> $env:GITHUB_STEP_SUMMARY
+
+      # Pull requests from forks get a read-only token, so they find the build in the run summary instead
+      - name: Link the test build on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          URL: ${{ steps.upload.outputs.artifact-url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        with:
+          script: |
+            const marker = '<!-- argb-sync-test-build -->';
+            const body = [
+              marker,
+              '### Test build',
+              '',
+              `**[Download aRGB Sync ${process.env.VERSION}](${process.env.URL})** (Windows 64-bit, portable)`,
+              '',
+              `Unzip it and run \`aRGBSync.exe\`. It's this PR merged into \`${process.env.BASE}\` as of commit ${process.env.COMMIT.slice(0, 7)}, kept for 14 days. You need to be signed in to GitHub to download it.`,
+              '',
+              'This comment updates itself whenever the PR changes.',
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.user.type === 'Bot' && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
