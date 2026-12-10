@@ -79,6 +79,32 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.True(File.Exists(path + ".bad"));
     }
 
+    [Fact]
+    public void A_value_from_a_newer_version_falls_back_without_resetting_the_rest()
+    {
+        var path = PathOf("settings.json");
+        File.WriteAllText(path, """
+            {"brightness": 40, "mode": "some_future_mode", "theme": "neon", "zone_sizes": {"a|b|c": 8}}
+            """);
+        var store = new SettingsStore(path);
+
+        Assert.Equal(LightingMode.Static, store.Get(s => s.Mode));
+        Assert.Equal(AppTheme.Dark, store.Get(s => s.Theme));
+        Assert.Equal(40, store.Get(s => s.Brightness));
+        Assert.Equal(8, store.Get(s => s.ZoneSizes["a|b|c"]));
+        Assert.False(File.Exists(path + ".bad"));
+    }
+
+    [Fact]
+    public void Lighting_modes_save_as_snake_case_and_reload()
+    {
+        var path = PathOf("settings.json");
+        new SettingsStore(path).Update(s => s.Mode = LightingMode.RainbowWave);
+
+        Assert.Contains("\"rainbow_wave\"", File.ReadAllText(path));
+        Assert.Equal(LightingMode.RainbowWave, new SettingsStore(path).Get(s => s.Mode));
+    }
+
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 }
 

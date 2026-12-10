@@ -8,7 +8,9 @@ internal sealed class DesktopColorCapture : IDisposable
 {
     private const int SampleWidth = 48;
     private const int SampleHeight = 30;
-    private const int CopyScreen = 0x40CC0020; // SRCCOPY | CAPTUREBLT
+    // Plain SRCCOPY. CAPTUREBLT would also grab layered windows, which video doesn't need:
+    // it makes each copy slower and can make the mouse cursor flicker.
+    private const int CopyScreen = 0x00CC0020;
     private const int ColorOnColor = 3;
     private const uint DefaultToPrimary = 1;
     private const uint DefaultToNearest = 2;

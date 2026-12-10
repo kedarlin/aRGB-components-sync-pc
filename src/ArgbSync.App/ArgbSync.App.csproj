@@ -26,11 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- H.NotifyIcon needs System.Drawing.Common from the Windows Forms runtime profile. -->
-    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <!-- Compiled as a page so WPF doesn't generate a Main that would skip Program.Main -->
     <ApplicationDefinition Remove="App.xaml" />
