@@ -9,7 +9,7 @@ Fill in each section; delete hints that don't apply.
 
 ## Type of change
 
-<!-- Tick one or more, and add the matching label to the PR. -->
+<!-- Tick one or more. A maintainer adds the matching labels when reviewing (or add them yourself if you have write access). -->
 
 - [ ] `feature`: new functionality
 - [ ] `fix`: bug fix

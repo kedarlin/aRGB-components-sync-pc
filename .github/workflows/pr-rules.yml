@@ -25,12 +25,12 @@ jobs:
           failed=0
 
           if [ "$(jq length <<<"$LABELS")" -eq 0 ]; then
-            echo "::error title=Add a label::Add at least one label: feature, fix, ui, performance, hardware-support, docs, chore or breaking."
+            echo "::error title=Waiting for a label::A maintainer adds a label when reviewing (or add one yourself if you have write access): feature, fix, ui, performance, hardware-support, docs, chore or breaking."
             failed=1
           fi
 
           if [ "$(jq length <<<"$ASSIGNEES")" -eq 0 ]; then
-            echo "::error title=Add an assignee::Assign the PR to whoever is responsible for it (usually its author), under Assignees on the right."
+            echo "::error title=Waiting for an assignee::A maintainer assigns the PR when reviewing (or assign it yourself under Assignees if you have write access)."
             failed=1
           fi
 
