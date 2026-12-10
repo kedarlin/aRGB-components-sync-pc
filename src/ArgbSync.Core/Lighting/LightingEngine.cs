@@ -29,6 +29,7 @@ public sealed class LightingEngine : IDisposable
     private volatile bool _stop;
     private volatile bool _forceRepaint = true;
     private volatile bool _gpuScanNeeded = true;
+    private volatile bool _gpuResetNeeded;
     private volatile int _brightness;
     private volatile int _frameRate;
     private volatile LightingOptions _options;
@@ -99,8 +100,10 @@ public sealed class LightingEngine : IDisposable
     /// </summary>
     public void SetFrameRate(int framesPerSecond)
     {
-        _frameRate = SupportedFrameRate(framesPerSecond);
-        _settings.Update(s => s.FrameRate = _frameRate);
+        var rate = SupportedFrameRate(framesPerSecond);
+        if (rate != _frameRate) Log.Info($"Frame rate set to {rate} fps");
+        _frameRate = rate;
+        _settings.Update(s => s.FrameRate = rate);
     }
 
     /// <summary>60 for 60 or more, otherwise 30: the two rates the app offers.</summary>
@@ -127,6 +130,7 @@ public sealed class LightingEngine : IDisposable
                 }
                 catch (UserFacingException e)
                 {
+                    Log.Error($"Music sync couldn't start: {e.Message}", e.InnerException);
                     _audioError = e.Message;
                     _settings.Update(s => s.VisualizerOn = false);
                     StateChanged?.Invoke();
@@ -140,6 +144,7 @@ public sealed class LightingEngine : IDisposable
             }
             _visualizerOn = on;
             _settings.Update(s => s.VisualizerOn = on);
+            Log.Info(on ? $"Music sync on, listening to {_capture.DeviceName}" : "Music sync off");
         }
         StateChanged?.Invoke();
         return true;
@@ -148,7 +153,21 @@ public sealed class LightingEngine : IDisposable
     /// <summary>Turns the experimental graphics card lighting on or off (see <see cref="DirectGpuLights"/>).</summary>
     public void SetExperimentalGpu(bool on)
     {
+        if (_settings.Get(s => s.ExperimentalGpu) == on) return; // the Settings page sets it while loading
         _settings.Update(s => s.ExperimentalGpu = on);
+        Log.Info($"Finding unlisted graphics cards turned {(on ? "on" : "off")}");
+        Invalidate();
+    }
+
+    /// <summary>
+    /// Gets the lights going again after Windows slept, or started with Fast Startup while OpenRGB kept
+    /// running: OpenRGB looks for its devices again, and graphics cards are set up again, because their
+    /// lighting chip can lose its settings while powered down. Call it off the UI thread.
+    /// </summary>
+    public void Recover(string reason)
+    {
+        _rgb.RequestRescan(reason);
+        _gpuResetNeeded = true;
         Invalidate();
     }
 
@@ -253,6 +272,7 @@ public sealed class LightingEngine : IDisposable
             if (PaintAll(fill, force) == 0) throw new UserFacingException(_rgb.NothingToPaintReason);
             if (_error is not null || !_connected)
             {
+                if (_error is not null) Log.Info("Lighting: working again");
                 _error = null;
                 _connected = true;
                 StateChanged?.Invoke();
@@ -281,6 +301,13 @@ public sealed class LightingEngine : IDisposable
     {
         if (_gpus is null) return _rgb.Paint(fill, force);
 
+        if (_gpuResetNeeded)
+        {
+            // Forget the cards so they're identified and switched to direct control again
+            _gpuResetNeeded = false;
+            _gpus.Clear();
+            _gpuScanNeeded = true;
+        }
         var gpuLeds = _gpus.SelectedLeds;
         var rgbLeds = _rgb.Paint(fill, force, extraLeds: gpuLeds);
         // After OpenRGB, so we know whether it already shows a graphics card

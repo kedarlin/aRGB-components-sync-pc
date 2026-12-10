@@ -42,8 +42,9 @@ public partial class App : Application
             args.SetObserved();
         };
 
-        Log.Info($"Starting {AppPaths.AppName}");
         _services = new AppServices();
+        Log.Info($"Starting {AppPaths.AppName} {_services.Updates.CurrentVersion} on Windows {Environment.OSVersion.Version}" +
+                 (_startInBackground ? ", at sign-in" : ""));
         _window = new MainWindow(_services);
         ThemeService.Apply(_services.Settings.Get(s => s.Theme), _window);
         CreateTrayIcon();

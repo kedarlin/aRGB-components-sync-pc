@@ -98,6 +98,46 @@ public class RgbControllerTests
     [InlineData(DeviceType.Ledstrip, "LED strip")]
     public void Device_types_read_naturally(DeviceType type, string expected) =>
         Assert.Equal(expected, RgbController.PrettyType(type));
+
+    [Fact]
+    public void Rescan_request_is_an_empty_packet_140()
+    {
+        byte[] expected = [(byte)'O', (byte)'R', (byte)'G', (byte)'B', 0, 0, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0];
+        Assert.Equal(expected, RgbController.RescanPacket());
+    }
+
+    [Fact]
+    public async Task Rescan_request_reaches_the_server()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var received = Task.Run(async () =>
+        {
+            using var socket = await listener.AcceptTcpClientAsync();
+            var buffer = new byte[16];
+            await socket.GetStream().ReadExactlyAsync(buffer);
+            socket.GetStream().Write(new byte[16]); // an acknowledgement, as newer servers send
+            return buffer;
+        });
+
+        var rgb = new RgbController(new SettingsStore(Path.Combine(Path.GetTempPath(), $"argb-{Guid.NewGuid():N}.json")), port);
+        Assert.True(rgb.RequestRescan("test"));
+        Assert.Equal(RgbController.RescanPacket(), await received);
+        listener.Stop();
+    }
+
+    [Fact]
+    public void Rescan_request_reports_when_openrgb_isnt_there()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop(); // a port nothing listens on
+
+        var rgb = new RgbController(new SettingsStore(Path.Combine(Path.GetTempPath(), $"argb-{Guid.NewGuid():N}.json")), port);
+        Assert.False(rgb.RequestRescan("test"));
+    }
 }
 
 public class ColorMathTests
