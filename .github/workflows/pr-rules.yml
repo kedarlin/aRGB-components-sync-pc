@@ -1,0 +1,45 @@
+name: PR rules
+
+# Checks the parts of a pull request that aren't code: it needs a label and an assignee,
+# and only release PRs from develop may go into main. Re-runs when any of them change.
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize, ready_for_review, labeled, unlabeled, assigned, unassigned]
+
+permissions: {}
+
+jobs:
+  rules:
+    name: Labels, assignee and target branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          ASSIGNEES: ${{ toJSON(github.event.pull_request.assignees.*.login) }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          failed=0
+
+          if [ "$(jq length <<<"$LABELS")" -eq 0 ]; then
+            echo "::error title=Add a label::Add at least one label: feature, fix, ui, performance, hardware-support, docs, chore or breaking."
+            failed=1
+          fi
+
+          if [ "$(jq length <<<"$ASSIGNEES")" -eq 0 ]; then
+            echo "::error title=Add an assignee::Assign the PR to whoever is responsible for it (usually its author), under Assignees on the right."
+            failed=1
+          fi
+
+          if [ "$BASE" = "main" ] && { [ "$HEAD" != "develop" ] || [ "$HEAD_REPO" != "$REPO" ]; }; then
+            echo "::error title=Target develop::Pull requests go into develop. Only release PRs from develop go into main. Use Edit next to the PR title to change the base branch."
+            failed=1
+          fi
+
+          if [ "$failed" -eq 0 ]; then
+            echo "Labels: $(jq -r 'join(", ")' <<<"$LABELS"); assignees: $(jq -r 'join(", ")' <<<"$ASSIGNEES"); $HEAD -> $BASE"
+          fi
+          exit "$failed"
