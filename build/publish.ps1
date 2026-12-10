@@ -34,7 +34,7 @@ try {
         --outputDir (Join-Path $root 'artifacts\releases')
     if ($LASTEXITCODE) { throw "vpk pack failed" }
 
-    Write-Host "Done. Upload everything in artifacts\releases to a GitHub release tagged v$Version."
+    Write-Host "Done. The files are in artifacts\releases. Real releases are built and uploaded by the Release workflow when a release PR merges into main."
 }
 finally {
     Pop-Location
