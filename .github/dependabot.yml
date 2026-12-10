@@ -8,6 +8,7 @@ updates:
     schedule:
       interval: weekly
     labels: [chore, dependencies]
+    assignees: [kedarlin]
     groups:
       nuget:
         patterns: ["*"]
@@ -19,6 +20,7 @@ updates:
     schedule:
       interval: weekly
     labels: [chore, dependencies]
+    assignees: [kedarlin]
     groups:
       actions:
         patterns: ["*"]

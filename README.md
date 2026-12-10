@@ -5,6 +5,7 @@
 [![Downloads](https://img.shields.io/github/downloads/kedarlin/aRGB-components-sync-pc/total)](https://github.com/kedarlin/aRGB-components-sync-pc/releases)
 [![License: GPL-3.0](https://img.shields.io/github/license/kedarlin/aRGB-components-sync-pc)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Sponsor](https://img.shields.io/github/sponsors/kedarlin?label=Sponsor&logo=githubsponsors&color=ea4aaa)](https://github.com/sponsors/kedarlin)
 
 Make your PC's RGB lighting pulse to the music, from one native Windows app. It controls any lighting that [OpenRGB](https://openrgb.org) supports: case fans, motherboard headers, LED strips, RAM, keyboards and more.
 
@@ -166,6 +167,10 @@ Bug reports, device reports, ideas and pull requests are all welcome.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request
 - Please follow the [Code of Conduct](CODE_OF_CONDUCT.md)
 - Found a security problem? See [SECURITY.md](SECURITY.md) and report it privately
+
+## Support the project
+
+aRGB Sync is free and always will be. If it brightens up your setup and you'd like to help keep it going, you can [sponsor it on GitHub](https://github.com/sponsors/kedarlin). A star on the repo helps too: it makes the project easier for other people to find.
 
 ## License
 
