@@ -126,8 +126,11 @@ aRGB Sync uses [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 Releases are made by the maintainer:
 
 1. Open a PR from `develop` into `main`.
-2. In that PR, bump `<Version>` in `Directory.Build.props`, and the matching `assemblyIdentity version` in `src/ArgbSync.App/app.manifest` (four parts, e.g. `1.3.0.0`).
-3. Merge it, then publish a GitHub release tagged `v<version>` with the files from `build/publish.ps1`. Installed copies update themselves from there.
+2. In that PR, bump `<Version>` in `Directory.Build.props`, and the matching `assemblyIdentity version` in `src/ArgbSync.App/app.manifest` (four parts, e.g. `1.3.0.0`). The **Version bump** check fails until the version is higher than main's and both files agree.
+3. Merge it. The **Release** workflow tests and builds the installer, portable zip and update packages, and attaches them to a draft release `v<version>` with notes grouped by PR label.
+4. On the [Releases page](https://github.com/kedarlin/aRGB-components-sync-pc/releases), check the draft's notes, then click **Publish release**. Installed copies only see a release once it's published, and they update themselves from there.
+
+If the Release workflow fails, fix the cause and run it again from the Actions tab (Release → Run workflow, on `main`).
 
 ## License
 
