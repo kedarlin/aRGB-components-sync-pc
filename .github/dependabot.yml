@@ -12,6 +12,13 @@ updates:
       nuget:
         patterns: ["*"]
         update-types: [minor, patch]
+    # Microsoft's .NET packages stay on the same major version as the .NET the app targets (10).
+    # Remove this when moving the app to a newer .NET.
+    ignore:
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
