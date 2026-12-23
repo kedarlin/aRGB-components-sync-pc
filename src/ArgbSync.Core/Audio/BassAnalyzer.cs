@@ -34,6 +34,9 @@ public sealed class BassAnalyzer
     /// <summary>The beat pulse, 0-1. Drives the level meter.</summary>
     public double Level { get; private set; }
 
+    /// <summary>The whole range of the music, for the on-screen visualizer. Shares this class's FFT.</summary>
+    public SpectrumAnalyzer Spectrum { get; } = new();
+
     /// <summary>Brightness multiplier for the lights, <see cref="MinBrightness"/>-1.</summary>
     public double Value { get; private set; } = 1;
 
@@ -53,6 +56,7 @@ public sealed class BassAnalyzer
         if (_silentFor > SilentHold)
         {
             Level = 0;
+            Spectrum.Fade(frameTime);
             Value += (1 - Value) * (1 - Math.Pow(1 - EaseBack, frames));
             return;
         }
@@ -63,6 +67,7 @@ public sealed class BassAnalyzer
             _im[i] = 0;
         }
         Fft.Forward(_re, _im);
+        Spectrum.Process(_re, _im, sampleRate, frameTime);
 
         // RMS of the bass bins' magnitudes
         var hzPerBin = (double)sampleRate / FftSize;
@@ -85,5 +90,6 @@ public sealed class BassAnalyzer
         _peak = PeakFloor;
         Level = 0;
         Value = 1;
+        Spectrum.Reset();
     }
 }

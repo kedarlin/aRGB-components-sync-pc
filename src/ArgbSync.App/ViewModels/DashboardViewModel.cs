@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using ArgbSync.App.Services;
+using ArgbSync.Core.Lighting;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ArgbSync.App.ViewModels;
@@ -32,6 +33,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         meter.Tick += (_, _) =>
         {
             Level = _services.Engine.Level;
+            DriftAccent();
             if (!_services.Engine.Connected || ConnectionState != ConnectionState.Connected) Refresh();
         };
         meter.Start();
@@ -40,6 +42,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     }
 
     public ConflictsViewModel Conflicts { get; }
+
+    /// <summary>For the skyline, which draws what the lights show.</summary>
+    public LightingEngine Engine => _services.Engine;
 
     [ObservableProperty]
     public partial bool VisualizerOn { get; set; }

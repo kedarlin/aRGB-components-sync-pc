@@ -3,7 +3,7 @@ using ArgbSync.App.ViewModels;
 
 namespace ArgbSync.App.Views.Pages;
 
-public partial class SettingsPage : Page
+public partial class SettingsPage : UserControl
 {
     public SettingsPage(SettingsViewModel viewModel)
     {

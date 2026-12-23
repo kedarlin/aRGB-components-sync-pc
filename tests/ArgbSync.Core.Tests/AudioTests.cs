@@ -138,3 +138,58 @@ public class MixToMonoTests
         Assert.Equal([0.5f, -0.5f], mono);
     }
 }
+
+public class SpectrumAnalyzerTests
+{
+    private const int Rate = 48000;
+    private static readonly TimeSpan Frame = TimeSpan.FromSeconds(1.0 / 30);
+
+    private static BassAnalyzer Listen(double hz, double amplitude, int frames = 1)
+    {
+        var analyzer = new BassAnalyzer();
+        var tone = Enumerable.Range(0, BassAnalyzer.FftSize).Select(t => amplitude * Math.Sin(2 * Math.PI * hz * t / Rate)).ToArray();
+        for (var i = 0; i < frames; i++) analyzer.Process(tone, Rate, TimeSpan.Zero, Frame);
+        return analyzer;
+    }
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(440)]
+    [InlineData(3000)]
+    [InlineData(10000)]
+    public void A_note_raises_its_own_band_the_most(double hz)
+    {
+        var bands = Listen(hz, 0.5).Spectrum.Bands.ToArray();
+        var loudest = Array.IndexOf(bands, bands.Max());
+        Assert.InRange(loudest, SpectrumAnalyzer.BandOf(hz) - 1, SpectrumAnalyzer.BandOf(hz) + 1);
+        Assert.True(bands.Max() > 0.9);
+    }
+
+    [Fact]
+    public void Quiet_music_still_fills_the_bars()
+    {
+        Assert.True(Listen(440, 0.02).Spectrum.Bands.ToArray().Max() > 0.9);
+    }
+
+    [Theory]
+    [InlineData(8000)]
+    [InlineData(44100)]
+    [InlineData(192000)]
+    public void Levels_stay_between_0_and_1_at_any_sample_rate(int rate)
+    {
+        var random = new Random(3);
+        var noise = Enumerable.Range(0, BassAnalyzer.FftSize).Select(_ => random.NextDouble() * 2 - 1).ToArray();
+        var analyzer = new BassAnalyzer();
+        for (var i = 0; i < 5; i++) analyzer.Process(noise, rate, TimeSpan.Zero, Frame);
+        Assert.All(analyzer.Spectrum.Bands.ToArray(), level => Assert.InRange(level, 0f, 1f));
+    }
+
+    [Fact]
+    public void Bands_drop_to_zero_when_the_music_stops()
+    {
+        var analyzer = Listen(440, 0.5);
+        var silence = new double[BassAnalyzer.FftSize];
+        for (var i = 0; i < 90; i++) analyzer.Process(silence, Rate, TimeSpan.FromSeconds(1), Frame);
+        Assert.All(analyzer.Spectrum.Bands.ToArray(), level => Assert.Equal(0, level));
+    }
+}

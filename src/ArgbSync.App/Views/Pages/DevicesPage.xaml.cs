@@ -3,7 +3,7 @@ using ArgbSync.App.ViewModels;
 
 namespace ArgbSync.App.Views.Pages;
 
-public partial class DevicesPage : Page
+public partial class DevicesPage : UserControl
 {
     public DevicesPage(DevicesViewModel viewModel)
     {

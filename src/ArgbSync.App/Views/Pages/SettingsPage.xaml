@@ -1,4 +1,4 @@
-﻿<Page
+<UserControl
     x:Class="ArgbSync.App.Views.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,7 +7,6 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vendors="clr-namespace:ArgbSync.Core.Vendors;assembly=ArgbSync.Core"
     xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
-    Title="Settings"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
     mc:Ignorable="d">
@@ -39,7 +38,7 @@
                     <ui:TextBlock Text="Start with Windows" />
                     <ui:TextBlock Style="{StaticResource Hint}" Text="Opens in the tray when you sign in, so your lights are set right away" />
                 </StackPanel>
-                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Start with Windows" IsChecked="{Binding StartWithWindows}" />
+                <ui:ToggleSwitch Style="{StaticResource NeonToggle}" HorizontalAlignment="Right" AutomationProperties.Name="Start with Windows" IsChecked="{Binding StartWithWindows}" />
             </Grid>
         </ui:Card>
         <ui:Card Style="{StaticResource SettingRow}">
@@ -48,7 +47,7 @@
                     <ui:TextBlock Text="Keep running in the tray when closed" />
                     <ui:TextBlock Style="{StaticResource Hint}" Text="Closing the window keeps your lights going. Quit from the tray icon." />
                 </StackPanel>
-                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Keep running in the tray" IsChecked="{Binding CloseToTray}" />
+                <ui:ToggleSwitch Style="{StaticResource NeonToggle}" HorizontalAlignment="Right" AutomationProperties.Name="Keep running in the tray" IsChecked="{Binding CloseToTray}" />
             </Grid>
         </ui:Card>
 
@@ -79,7 +78,7 @@
                         Style="{StaticResource Hint}"
                         Text="Lights ASUS NVIDIA graphics cards that OpenRGB doesn't recognize yet. aRGB Sync first checks the card's lighting chip by only reading from it, and controls it only if the check passes. Turn this off if anything looks wrong." />
                 </StackPanel>
-                <ui:ToggleSwitch HorizontalAlignment="Right" AutomationProperties.Name="Find unlisted graphics cards" IsChecked="{Binding ExperimentalGpu}" />
+                <ui:ToggleSwitch Style="{StaticResource NeonToggle}" HorizontalAlignment="Right" AutomationProperties.Name="Find unlisted graphics cards" IsChecked="{Binding ExperimentalGpu}" />
             </Grid>
         </ui:Card>
 
@@ -95,9 +94,9 @@
                         <ui:Card Style="{StaticResource SettingRow}">
                             <Grid>
                                 <ui:TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
-                                <ui:Button
+                                <ui:Button Style="{StaticResource NeonButton}"
                                     HorizontalAlignment="Right"
-                                    Command="{Binding DataContext.Conflicts.UnignoreCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                    Command="{Binding DataContext.Conflicts.UnignoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding Id}"
                                     Content="Show again" />
                             </Grid>
@@ -115,13 +114,13 @@
                     <ui:TextBlock Style="{StaticResource Hint}" Text="{Binding UpdateStatus}" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-                    <ui:Button
+                    <ui:Button Style="{StaticResource NeonButton}"
                         Margin="0,0,8,0"
                         Appearance="Primary"
                         Command="{Binding InstallUpdateCommand}"
                         Content="Update and restart"
                         Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVisibility}}" />
-                    <ui:Button Command="{Binding CheckForUpdatesCommand}" Content="Check for updates" />
+                    <ui:Button Style="{StaticResource NeonButton}" Command="{Binding CheckForUpdatesCommand}" Content="Check for updates" />
                 </StackPanel>
             </Grid>
         </ui:Card>
@@ -131,11 +130,11 @@
             <StackPanel>
                 <ui:TextBlock TextWrapping="Wrap" Text="aRGB Sync is free, open-source software under the GNU GPL v3. It controls your lights through OpenRGB, which is bundled with it." />
                 <WrapPanel Margin="0,12,0,0">
-                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenRepoCommand}" Content="Source code" Icon="{ui:SymbolIcon Code24}" />
-                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenLicensesCommand}" Content="Licenses" Icon="{ui:SymbolIcon DocumentText24}" />
-                    <ui:Button Command="{Binding OpenLogFolderCommand}" Content="Open log folder" Icon="{ui:SymbolIcon Folder24}" />
+                    <ui:Button Style="{StaticResource NeonButton}" Margin="0,0,8,0" Command="{Binding OpenRepoCommand}" Content="Source code" Icon="{ui:SymbolIcon Code24}" />
+                    <ui:Button Style="{StaticResource NeonButton}" Margin="0,0,8,0" Command="{Binding OpenLicensesCommand}" Content="Licenses" Icon="{ui:SymbolIcon DocumentText24}" />
+                    <ui:Button Style="{StaticResource NeonButton}" Command="{Binding OpenLogFolderCommand}" Content="Open log folder" Icon="{ui:SymbolIcon Folder24}" />
                 </WrapPanel>
             </StackPanel>
         </ui:Card>
     </StackPanel>
-</Page>
+</UserControl>

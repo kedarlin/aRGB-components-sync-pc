@@ -1,4 +1,4 @@
-﻿<Page
+<UserControl
     x:Class="ArgbSync.App.Views.Pages.DashboardPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,255 +8,246 @@
     xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
     xmlns:controls="clr-namespace:ArgbSync.App.Views.Controls"
     xmlns:light="clr-namespace:ArgbSync.Core.Lighting;assembly=ArgbSync.Core"
-    Title="Dashboard"
+    xmlns:services="clr-namespace:ArgbSync.App.Services"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     d:DataContext="{d:DesignInstance Type=vm:DashboardViewModel}"
     mc:Ignorable="d">
 
-    <StackPanel Style="{StaticResource PageContent}">
-        <ui:TextBlock Style="{StaticResource PageTitle}" Text="Dashboard" />
-        <ui:TextBlock Style="{StaticResource PageSubtitle}" Text="Your PC's lighting, in sync with whatever is playing." />
-
-        <!-- Problems first: they explain why the lights might not be doing what you expect -->
-        <ui:InfoBar
-            Title="Lights"
-            Margin="0,0,0,8"
-            IsClosable="False"
-            IsOpen="{Binding LightsError, Converter={StaticResource NotNull}}"
-            Message="{Binding LightsError}"
-            Severity="Error" />
-        <ui:InfoBar
-            Title="Music sync"
-            Margin="0,0,0,8"
-            IsClosable="False"
-            IsOpen="{Binding AudioError, Converter={StaticResource NotNull}}"
-            Message="{Binding AudioError}"
-            Severity="Warning" />
-        <ui:InfoBar
-            Title="Ambience"
-            Margin="0,0,0,8"
-            IsClosable="False"
-            IsOpen="{Binding AmbienceUnavailable}"
-            Message="Waiting for a screen frame. Check that your video area is visible, or switch to the active window."
-            Severity="Warning" />
-        <ui:InfoBar
-            Margin="0,0,0,8"
-            IsClosable="False"
-            IsOpen="{Binding Conflicts.Error, Converter={StaticResource NotNull}}"
-            Message="{Binding Conflicts.Error}"
-            Severity="Error" />
-        <ItemsControl Style="{StaticResource BannerStack}" ItemsSource="{Binding Conflicts.Visible}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type vm:ConflictItem}">
-                    <!-- Built by hand: InfoBar has no room for action buttons -->
-                    <Border
-                        x:Name="Banner"
-                        Margin="0,0,0,8"
-                        Padding="16,10"
-                        Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
-                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon
-                                x:Name="BannerIcon"
-                                Margin="0,0,14,0"
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                Filled="True"
-                                Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                                Symbol="Warning24" />
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" />
-                                <ui:TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-                                <ui:Button
-                                    Appearance="Primary"
-                                    Command="{Binding DataContext.Conflicts.PauseCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                    CommandParameter="{Binding Id}"
-                                    Content="{Binding PauseLabel}"
-                                    Visibility="{Binding Running, Converter={StaticResource BoolToVisibility}}" />
-                                <ui:Button
-                                    Margin="8,0,0,0"
-                                    Command="{Binding DataContext.Conflicts.IgnoreCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                    CommandParameter="{Binding Id}"
-                                    Content="Ignore"
-                                    ToolTip="Hide this warning. The program keeps running, so your lights can still lag or flicker."
-                                    Visibility="{Binding Running, Converter={StaticResource BoolToVisibility}}" />
-                                <ui:Button
-                                    Command="{Binding DataContext.Conflicts.ResumeCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                    CommandParameter="{Binding Id}"
-                                    Content="{Binding ResumeLabel}"
-                                    Visibility="{Binding CanResume, Converter={StaticResource BoolToVisibility}}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Paused}" Value="True">
-                            <Setter TargetName="Banner" Property="Background" Value="{DynamicResource SystemFillColorAttentionBackgroundBrush}" />
-                            <Setter TargetName="BannerIcon" Property="Symbol" Value="PauseCircle24" />
-                            <Setter TargetName="BannerIcon" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                        </DataTrigger>
-                    </DataTemplate.Triggers>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <!-- Connection status -->
-        <ui:Card Margin="0,0,0,12" Padding="16,12">
-            <StackPanel Orientation="Horizontal">
-                <Ellipse
-                    x:Name="StatusDot"
-                    Width="10"
-                    Height="10"
-                    Margin="0,0,12,0"
-                    VerticalAlignment="Center">
-                    <Ellipse.Style>
-                        <Style TargetType="Ellipse">
-                            <Setter Property="Fill" Value="{DynamicResource SystemFillColorCautionBrush}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static vm:ConnectionState.Connected}">
-                                    <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static vm:ConnectionState.Problem}">
-                                    <Setter Property="Fill" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Ellipse.Style>
-                </Ellipse>
-                <ui:TextBlock VerticalAlignment="Center" Text="{Binding ConnectionText}" />
-            </StackPanel>
-        </ui:Card>
-
-        <!-- Lighting: effect, color and speed -->
-        <ui:Card Margin="0,0,0,12" Padding="20" VerticalContentAlignment="Top">
-            <StackPanel>
-                <StackPanel Margin="0,0,0,14" Orientation="Horizontal">
-                    <ui:SymbolIcon Margin="0,0,10,0" FontSize="22" Symbol="Lightbulb24" />
-                    <ui:TextBlock VerticalAlignment="Center" Style="{StaticResource CardTitle}" Text="Lighting" />
+    <StackPanel>
+        <!-- The city: its buildings are the music, in the lights' colors. It's night there in the light theme too,
+             so the text on it is always white. -->
+        <Grid Height="330">
+            <controls:SkylineView Engine="{Binding Engine}" />
+            <DockPanel Margin="24,8,24,0" VerticalAlignment="Top" IsHitTestVisible="False" LastChildFill="False">
+                <StackPanel>
+                    <ui:TextBlock Foreground="White" Style="{StaticResource PageTitle}" Text="Dashboard" />
+                    <ui:TextBlock FontSize="14" Foreground="#D6D6E2" Text="Your PC's lighting, in sync with whatever is playing." />
                 </StackPanel>
-
-                <!-- Effect: radio buttons drawn as toggle buttons, so it reads as one segmented choice -->
-                <UniformGrid Margin="0,0,0,18" Columns="3">
-                    <UniformGrid.Resources>
-                        <Style BasedOn="{StaticResource {x:Type ToggleButton}}" TargetType="RadioButton">
-                            <Setter Property="GroupName" Value="Effect" />
-                            <Setter Property="HorizontalAlignment" Value="Stretch" />
-                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                            <Setter Property="Margin" Value="0,0,6,6" />
-                            <Setter Property="Padding" Value="10,8" />
-                        </Style>
-                    </UniformGrid.Resources>
-                    <RadioButton AutomationProperties.Name="Static" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Static}}">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="Circle24" Filled="True" />
-                            <TextBlock Text="Static" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton AutomationProperties.Name="Breathing" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Breathing}}">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="WeatherMoon24" />
-                            <TextBlock Text="Breathing" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton AutomationProperties.Name="Rainbow cycle" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowCycle}}">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="ArrowSync24" />
-                            <TextBlock Text="Rainbow cycle" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton
-                        AutomationProperties.Name="Rainbow wave"
-                        IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowWave}}">
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,8,0" Symbol="Color24" />
-                            <TextBlock Text="Rainbow wave" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton
-                        AutomationProperties.Name="Ambience"
-                        IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Ambience}}">
-                        <TextBlock Text="Ambience" />
-                    </RadioButton>
-                </UniformGrid>
-
-                <StackPanel Visibility="{Binding IsAmbience, Converter={StaticResource BoolToVisibility}}">
-                    <ui:TextBlock Margin="0,0,0,8" Style="{StaticResource Hint}" Text="Select just the video picture to keep browser controls and sidebars out of the lighting." />
-                    <WrapPanel>
-                        <ui:Button Margin="0,0,8,6" Click="OnSelectVideoArea" Content="Select video area" />
-                        <ui:Button
-                            Margin="0,0,0,6"
-                            Click="OnUseActiveWindow"
-                            Content="Use active window"
-                            IsEnabled="{Binding HasVideoArea}" />
-                    </WrapPanel>
-                    <ui:TextBlock
-                        Style="{StaticResource Hint}"
-                        Text="Video area selected. Select it again if the player moves or resizes."
-                        Visibility="{Binding HasVideoArea, Converter={StaticResource BoolToVisibility}}" />
-                </StackPanel>
-
-                <Grid Visibility="{Binding ShowsColorPreview, Converter={StaticResource BoolToVisibility}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="28" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <controls:ColorWheel
-                        Width="210"
-                        Height="210"
-                        VerticalAlignment="Top"
-                        AutomationProperties.HelpText="Left and Right change the color, Up and Down change how white it is"
-                        AutomationProperties.Name="Color wheel"
-                        Hue="{Binding Hue}"
-                        IsEnabled="{Binding UsesColor}"
-                        Whiteness="{Binding Whiteness}">
-                        <controls:ColorWheel.Style>
-                            <Style TargetType="controls:ColorWheel">
+                <StackPanel Margin="0,14,0,0" VerticalAlignment="Top" DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Rectangle
+                        Width="9"
+                        Height="9"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        RenderTransformOrigin="0.5,0.5">
+                        <Rectangle.RenderTransform>
+                            <RotateTransform Angle="45" />
+                        </Rectangle.RenderTransform>
+                        <Rectangle.Style>
+                            <Style TargetType="Rectangle">
+                                <Setter Property="Fill" Value="#FCD34D" />
                                 <Style.Triggers>
-                                    <Trigger Property="IsEnabled" Value="False">
-                                        <Setter Property="Opacity" Value="0.35" />
-                                    </Trigger>
+                                    <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static vm:ConnectionState.Connected}">
+                                        <Setter Property="Fill" Value="#4ADE80" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ConnectionState}" Value="{x:Static vm:ConnectionState.Problem}">
+                                        <Setter Property="Fill" Value="#FF6B6B" />
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </controls:ColorWheel.Style>
-                    </controls:ColorWheel>
+                        </Rectangle.Style>
+                    </Rectangle>
+                    <ui:TextBlock VerticalAlignment="Center" FontSize="14" Foreground="White" Text="{Binding ConnectionText}" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
 
-                    <StackPanel Grid.Column="2">
+        <StackPanel Margin="24,18,24,24" SizeChanged="OnControlsSizeChanged">
+            <!-- Problems first: they explain why the lights might not be doing what you expect -->
+            <ui:InfoBar
+                Title="Lights"
+                Margin="0,0,0,8"
+                IsClosable="False"
+                IsOpen="{Binding LightsError, Converter={StaticResource NotNull}}"
+                Message="{Binding LightsError}"
+                Severity="Error" />
+            <ui:InfoBar
+                Title="Music sync"
+                Margin="0,0,0,8"
+                IsClosable="False"
+                IsOpen="{Binding AudioError, Converter={StaticResource NotNull}}"
+                Message="{Binding AudioError}"
+                Severity="Warning" />
+            <ui:InfoBar
+                Title="Ambience"
+                Margin="0,0,0,8"
+                IsClosable="False"
+                IsOpen="{Binding AmbienceUnavailable}"
+                Message="Waiting for a screen frame. Check that your video area is visible, or switch to the active window."
+                Severity="Warning" />
+            <ui:InfoBar
+                Margin="0,0,0,8"
+                IsClosable="False"
+                IsOpen="{Binding Conflicts.Error, Converter={StaticResource NotNull}}"
+                Message="{Binding Conflicts.Error}"
+                Severity="Error" />
+            <ItemsControl Style="{StaticResource BannerStack}" ItemsSource="{Binding Conflicts.Visible}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ConflictItem}">
+                        <!-- Built by hand: InfoBar has no room for action buttons -->
+                        <Border
+                            x:Name="Banner"
+                            Margin="0,0,0,8"
+                            Padding="16,10"
+                            Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon
+                                    x:Name="BannerIcon"
+                                    Margin="0,0,14,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Filled="True"
+                                    Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                    Symbol="Warning24" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" />
+                                    <ui:TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                                    <ui:Button
+                                        Style="{StaticResource NeonButton}"
+                                        Appearance="Primary"
+                                        Command="{Binding DataContext.Conflicts.PauseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Id}"
+                                        Content="{Binding PauseLabel}"
+                                        Visibility="{Binding Running, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button
+                                        Style="{StaticResource NeonButton}"
+                                        Margin="8,0,0,0"
+                                        Command="{Binding DataContext.Conflicts.IgnoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Id}"
+                                        Content="Ignore"
+                                        ToolTip="Hide this warning. The program keeps running, so your lights can still lag or flicker."
+                                        Visibility="{Binding Running, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button
+                                        Style="{StaticResource NeonButton}"
+                                        Command="{Binding DataContext.Conflicts.ResumeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Id}"
+                                        Content="{Binding ResumeLabel}"
+                                        Visibility="{Binding CanResume, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Paused}" Value="True">
+                                <Setter TargetName="Banner" Property="Background" Value="{DynamicResource SystemFillColorAttentionBackgroundBrush}" />
+                                <Setter TargetName="BannerIcon" Property="Symbol" Value="PauseCircle24" />
+                                <Setter TargetName="BannerIcon" Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Effect: radio buttons, so it reads as one choice. The margin makes up for the last button's own. -->
+            <UniformGrid x:Name="EffectButtons" Margin="0,0,-8,10" Columns="5">
+                <RadioButton
+                    Content="Static"
+                    IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Static}}"
+                    Style="{StaticResource EffectButton}" />
+                <RadioButton
+                    Content="Breathing"
+                    IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Breathing}}"
+                    Style="{StaticResource EffectButton}" />
+                <RadioButton
+                    Content="Rainbow cycle"
+                    IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowCycle}}"
+                    Style="{StaticResource EffectButton}" />
+                <RadioButton
+                    Content="Rainbow wave"
+                    IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.RainbowWave}}"
+                    Style="{StaticResource EffectButton}" />
+                <RadioButton
+                    Content="Ambience"
+                    IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static light:LightingMode.Ambience}}"
+                    Style="{StaticResource EffectButton}" />
+            </UniformGrid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel x:Name="ColorSection">
+                    <StackPanel Visibility="{Binding IsAmbience, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBlock Margin="0,0,0,12" Style="{StaticResource Hint}" Text="Select just the video picture to keep browser controls and sidebars out of the lighting." />
+                        <WrapPanel>
+                            <ui:Button
+                                Margin="0,0,8,6"
+                                Appearance="Primary"
+                                Click="OnSelectVideoArea"
+                                Content="Select video area"
+                                Style="{StaticResource NeonButton}" />
+                            <ui:Button
+                                Margin="0,0,0,6"
+                                Click="OnUseActiveWindow"
+                                Content="Use active window"
+                                IsEnabled="{Binding HasVideoArea}"
+                                Style="{StaticResource NeonButton}" />
+                        </WrapPanel>
+                        <ui:TextBlock
+                            Margin="0,6,0,0"
+                            Style="{StaticResource Hint}"
+                            Text="Video area selected. Select it again if the player moves or resizes."
+                            Visibility="{Binding HasVideoArea, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding ShowsColorPreview, Converter={StaticResource BoolToVisibility}}">
                         <!-- Current color and hex -->
-                        <Grid Margin="0,0,0,4">
-                            <ui:TextBlock VerticalAlignment="Center" FontTypography="BodyStrong" Text="Color" />
-                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <Grid>
+                            <StackPanel Margin="0,0,160,0" VerticalAlignment="Center">
+                                <ui:TextBlock Style="{StaticResource CardTitle}" Text="Color" />
+                                <ui:TextBlock Style="{StaticResource Hint}" Text="{Binding ColorHint}" />
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                                 <Border
-                                    Width="22"
-                                    Height="22"
+                                    Width="26"
+                                    Height="26"
                                     Margin="0,0,8,0"
                                     Background="{Binding CurrentBrush}"
-                                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="11" />
+                                    BorderBrush="{DynamicResource PanelStrokeBrush}"
+                                    BorderThickness="1" />
                                 <ui:TextBox
-                                    Width="104"
+                                    Width="112"
                                     AutomationProperties.Name="Hex color"
                                     ClearButtonEnabled="False"
-                                    FontFamily="Consolas"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    KeyDown="OnHexKeyDown"
                                     MaxLength="7"
                                     Text="{Binding HexText, UpdateSourceTrigger=LostFocus}"
-                                    ToolTip="Type a color like #FF8800 and press Enter"
-                                    KeyDown="OnHexKeyDown" />
+                                    ToolTip="Type a color like #FF8800 and press Enter" />
                             </StackPanel>
                         </Grid>
-                        <ui:TextBlock Margin="0,0,0,10" Style="{StaticResource Hint}" Text="{Binding ColorHint}" />
+
+                        <controls:DragSlider
+                            Margin="-7,8,-7,6"
+                            AutomationProperties.HelpText="Left and Right change the color"
+                            AutomationProperties.Name="Color"
+                            IsEnabled="{Binding UsesColor}"
+                            LargeChange="15"
+                            Maximum="360"
+                            Minimum="0"
+                            SmallChange="1"
+                            Style="{StaticResource HueSlider}"
+                            Value="{Binding Hue}" />
 
                         <!-- Presets -->
-                        <ItemsControl Margin="0,0,0,6" ItemsSource="{x:Static vm:DashboardViewModel.Presets}">
+                        <ItemsControl Margin="-3,0,0,0" ItemsSource="{x:Static vm:DashboardViewModel.Presets}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -268,7 +259,7 @@
                                         Style="{StaticResource SwatchButton}"
                                         AutomationProperties.Name="{Binding Name}"
                                         Background="{Binding Brush}"
-                                        Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                        Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}"
                                         ToolTip="{Binding Name}" />
                                 </DataTemplate>
@@ -276,8 +267,8 @@
                         </ItemsControl>
 
                         <!-- Saved colors: + saves the current one; right-click one to remove it -->
-                        <ui:TextBlock Margin="0,6,0,6" FontTypography="Caption" Text="Saved" />
-                        <WrapPanel Margin="0,0,0,12">
+                        <ui:TextBlock Margin="0,2,0,4" Style="{StaticResource Label}" Text="Saved" />
+                        <WrapPanel Margin="-3,0,0,4">
                             <ItemsControl ItemsSource="{Binding SavedColors}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -290,9 +281,9 @@
                                             Style="{StaticResource SwatchButton}"
                                             AutomationProperties.Name="{Binding Name}"
                                             Background="{Binding Brush}"
-                                            Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"
-                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             ToolTip="Right-click to remove">
                                             <Button.ContextMenu>
                                                 <ContextMenu>
@@ -307,41 +298,43 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <ui:Button
-                                Width="30"
-                                Height="30"
-                                Margin="0,0,8,8"
+                                Width="34"
+                                Height="32"
+                                Margin="3,3,7,7"
                                 Padding="0"
                                 AutomationProperties.Name="Save current color"
                                 Command="{Binding SaveColorCommand}"
                                 Icon="{ui:SymbolIcon Add16}"
+                                Style="{StaticResource NeonButton}"
                                 ToolTip="Save the current color" />
                         </WrapPanel>
 
-                        <!-- Whiteness -->
-                        <Grid Margin="0,0,0,2">
-                            <ui:TextBlock FontTypography="Caption" Text="Whiteness" />
-                            <ui:TextBlock HorizontalAlignment="Right" FontTypography="Caption" Text="{Binding WhitenessLabel}" />
+                        <!-- Whiteness, and speed for the moving effects -->
+                        <Grid>
+                            <ui:TextBlock Style="{StaticResource Label}" Text="Whiteness" />
+                            <ui:TextBlock HorizontalAlignment="Right" Style="{StaticResource Label}" Text="{Binding WhitenessLabel}" />
                         </Grid>
-                        <Slider
-                            Margin="0,0,0,10"
+                        <controls:DragSlider
                             AutomationProperties.Name="Whiteness"
                             LargeChange="0.1"
                             Maximum="1"
                             Minimum="0"
                             SmallChange="0.01"
+                            Style="{StaticResource NeonSlider}"
                             Value="{Binding Whiteness}" />
-
-                        <!-- Speed, only for the moving effects -->
-                        <StackPanel Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
-                            <Grid Margin="0,0,0,2">
-                                <ui:TextBlock FontTypography="Caption" Text="Speed" />
-                                <ui:TextBlock HorizontalAlignment="Right" FontTypography="Caption" Text="{Binding Speed}" />
+                        <StackPanel Margin="0,6,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <ui:TextBlock Style="{StaticResource Label}" Text="Speed" />
+                                <ui:TextBlock HorizontalAlignment="Right" Style="{StaticResource Label}" Text="{Binding Speed}" />
                             </Grid>
-                            <Slider
+                            <controls:DragSlider
                                 AutomationProperties.Name="Speed"
                                 IsSnapToTickEnabled="True"
+                                LargeChange="1"
                                 Maximum="10"
                                 Minimum="1"
+                                SmallChange="1"
+                                Style="{StaticResource NeonSlider}"
                                 TickFrequency="1"
                                 Value="{Binding Speed}" />
                             <Grid>
@@ -350,97 +343,88 @@
                             </Grid>
                         </StackPanel>
                     </StackPanel>
-                </Grid>
-            </StackPanel>
-        </ui:Card>
+                </StackPanel>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Music sync -->
-            <ui:Card Grid.Column="0" Padding="20" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
-                <StackPanel>
+                <StackPanel x:Name="LevelsSection" Grid.Column="2">
+                    <!-- Music sync -->
                     <Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,10,0" FontSize="22" Symbol="MusicNote224" />
-                            <ui:TextBlock VerticalAlignment="Center" Style="{StaticResource CardTitle}" Text="Music sync" />
+                        <StackPanel Margin="0,0,76,0">
+                            <ui:TextBlock Style="{StaticResource CardTitle}" Text="Music sync" />
+                            <ui:TextBlock Style="{StaticResource Hint}" Text="{Binding MusicHint}" />
                         </StackPanel>
                         <ui:ToggleSwitch
                             HorizontalAlignment="Right"
                             AutomationProperties.Name="Music sync"
-                            IsChecked="{Binding VisualizerOn}" />
+                            IsChecked="{Binding VisualizerOn}"
+                            Style="{StaticResource NeonToggle}" />
                     </Grid>
-                    <ui:TextBlock Margin="0,8,0,16" Style="{StaticResource Hint}" Text="{Binding MusicHint}" />
-                    <ui:TextBlock Margin="0,0,0,6" FontTypography="Caption" Text="Bass" />
-                    <ProgressBar
-                        Height="6"
-                        AutomationProperties.Name="Bass level"
-                        Maximum="1"
-                        Minimum="0"
-                        Value="{Binding Level, Mode=OneWay}" />
-                </StackPanel>
-            </ui:Card>
+                    <DockPanel Margin="0,12,0,30">
+                        <ui:TextBlock Margin="0,0,12,0" Style="{StaticResource Label}" Text="Bass" />
+                        <ProgressBar
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="Bass level"
+                            Maximum="1"
+                            Minimum="0"
+                            Style="{StaticResource BassMeter}"
+                            Value="{Binding Level, Mode=OneWay}" />
+                    </DockPanel>
 
-            <!-- Brightness -->
-            <ui:Card Grid.Column="2" Padding="20" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
-                <StackPanel>
+                    <!-- Brightness -->
                     <Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Margin="0,0,10,0" FontSize="22" Symbol="BrightnessHigh24" />
-                            <ui:TextBlock VerticalAlignment="Center" Style="{StaticResource CardTitle}" Text="Brightness" />
+                        <StackPanel Margin="0,0,96,0">
+                            <ui:TextBlock Style="{StaticResource CardTitle}" Text="Brightness" />
+                            <ui:TextBlock Style="{StaticResource Hint}" Text="With music sync on, this caps how bright the beats get." />
                         </StackPanel>
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
                             <ui:TextBlock
                                 Margin="0,0,10,0"
                                 VerticalAlignment="Center"
-                                FontTypography="BodyStrong"
+                                Foreground="{services:Neon Text}"
+                                Style="{StaticResource CardTitle}"
                                 Text="{Binding BrightnessLabel}" />
                             <Border
                                 Width="26"
                                 Height="26"
                                 Background="{Binding PreviewBrush}"
-                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                BorderBrush="{DynamicResource PanelStrokeBrush}"
                                 BorderThickness="1"
-                                CornerRadius="13"
                                 ToolTip="The color your lights show at this brightness"
                                 Visibility="{Binding ShowsColorPreview, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                     </Grid>
-                    <ui:TextBlock
-                        Margin="0,8,0,8"
-                        Style="{StaticResource Hint}"
-                        Text="With music sync on, this caps how bright the beats get." />
-                    <Slider
-                        AutomationProperties.Name="Brightness"
-                        IsSnapToTickEnabled="True"
-                        Maximum="4"
-                        Minimum="0"
-                        TickFrequency="1"
-                        TickPlacement="BottomRight"
-                        Value="{Binding BrightnessStep}" />
-                    <Grid Margin="0,4,0,0">
-                        <Grid.Resources>
-                            <Style BasedOn="{StaticResource Hint}" TargetType="ui:TextBlock" />
-                        </Grid.Resources>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <ui:TextBlock Grid.Column="0" HorizontalAlignment="Left" Text="Off" />
-                        <ui:TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="25%" />
-                        <ui:TextBlock Grid.Column="2" HorizontalAlignment="Center" Text="50%" />
-                        <ui:TextBlock Grid.Column="3" HorizontalAlignment="Center" Text="75%" />
-                        <ui:TextBlock Grid.Column="4" HorizontalAlignment="Right" Text="100%" />
-                    </Grid>
+                    <UniformGrid Margin="0,6,0,0" Rows="1">
+                        <RadioButton
+                            AutomationProperties.Name="Brightness Off"
+                            Content="Off"
+                            IsChecked="{Binding BrightnessStep, Converter={StaticResource EnumEquals}, ConverterParameter={StaticResource Step0}}"
+                            Style="{StaticResource BrightnessStepButton}" />
+                        <RadioButton
+                            AutomationProperties.Name="Brightness 25%"
+                            Content="25%"
+                            IsChecked="{Binding BrightnessStep, Converter={StaticResource EnumEquals}, ConverterParameter={StaticResource Step1}}"
+                            Style="{StaticResource BrightnessStepButton}"
+                            Tag="{Binding BrightnessStep, Converter={StaticResource AtLeast}, ConverterParameter={StaticResource Step1}}" />
+                        <RadioButton
+                            AutomationProperties.Name="Brightness 50%"
+                            Content="50%"
+                            IsChecked="{Binding BrightnessStep, Converter={StaticResource EnumEquals}, ConverterParameter={StaticResource Step2}}"
+                            Style="{StaticResource BrightnessStepButton}"
+                            Tag="{Binding BrightnessStep, Converter={StaticResource AtLeast}, ConverterParameter={StaticResource Step2}}" />
+                        <RadioButton
+                            AutomationProperties.Name="Brightness 75%"
+                            Content="75%"
+                            IsChecked="{Binding BrightnessStep, Converter={StaticResource EnumEquals}, ConverterParameter={StaticResource Step3}}"
+                            Style="{StaticResource BrightnessStepButton}"
+                            Tag="{Binding BrightnessStep, Converter={StaticResource AtLeast}, ConverterParameter={StaticResource Step3}}" />
+                        <RadioButton
+                            AutomationProperties.Name="Brightness 100%"
+                            Content="100%"
+                            IsChecked="{Binding BrightnessStep, Converter={StaticResource EnumEquals}, ConverterParameter={StaticResource Step4}}"
+                            Style="{StaticResource BrightnessStepButton}"
+                            Tag="{Binding BrightnessStep, Converter={StaticResource AtLeast}, ConverterParameter={StaticResource Step4}}" />
+                    </UniformGrid>
                 </StackPanel>
-            </ui:Card>
-        </Grid>
+            </Grid>
+        </StackPanel>
     </StackPanel>
-</Page>
+</UserControl>
