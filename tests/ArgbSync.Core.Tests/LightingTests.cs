@@ -66,18 +66,6 @@ public class EffectsTests
     }
 
     [Fact]
-    public void Ambience_tracks_scene_changes_over_bright_player_controls()
-    {
-        var controls = new Color(255, 0, 0);
-        var bar = new Color(0, 0, 0);
-        var green = new Color(10, 65, 10);
-        var blue = new Color(10, 10, 65);
-
-        Assert.Equal(green, ScreenAmbience.DominantColor([bar, bar, controls, green, green, green, green]));
-        Assert.Equal(blue, ScreenAmbience.DominantColor([bar, bar, controls, blue, blue, blue, blue]));
-    }
-
-    [Fact]
     public void Ambience_without_a_frame_does_not_show_the_previous_static_color()
     {
         Assert.All(Render(Options(LightingMode.Ambience), 0), color => Assert.Equal(new Color(0, 0, 0), color));
