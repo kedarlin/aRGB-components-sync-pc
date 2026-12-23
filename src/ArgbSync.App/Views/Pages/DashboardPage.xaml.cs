@@ -5,12 +5,25 @@ using ArgbSync.App.ViewModels;
 
 namespace ArgbSync.App.Views.Pages;
 
-public partial class DashboardPage : Page
+public partial class DashboardPage : UserControl
 {
     public DashboardPage(DashboardViewModel viewModel)
     {
         DataContext = viewModel;
         InitializeComponent();
+    }
+
+    /// <summary>In a narrow window the effects take two rows and the sections stack.</summary>
+    private void OnControlsSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!e.WidthChanged) return;
+        var narrow = e.NewSize.Width < 700;
+        EffectButtons.Columns = narrow ? 3 : 5;
+        Grid.SetColumnSpan(ColorSection, narrow ? 3 : 1);
+        Grid.SetRow(LevelsSection, narrow ? 1 : 0);
+        Grid.SetColumn(LevelsSection, narrow ? 0 : 2);
+        Grid.SetColumnSpan(LevelsSection, narrow ? 3 : 1);
+        LevelsSection.Margin = new Thickness(0, narrow ? 24 : 0, 0, 0);
     }
 
     private void OnSelectVideoArea(object sender, RoutedEventArgs e)

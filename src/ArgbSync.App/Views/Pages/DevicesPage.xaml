@@ -1,4 +1,4 @@
-﻿<Page
+<UserControl
     x:Class="ArgbSync.App.Views.Pages.DevicesPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,7 +6,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vm="clr-namespace:ArgbSync.App.ViewModels"
-    Title="Devices"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     d:DataContext="{d:DesignInstance Type=vm:DevicesViewModel}"
     mc:Ignorable="d">
@@ -15,12 +14,12 @@
         <Grid>
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="Devices" />
             <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-                <ui:Button
+                <ui:Button Style="{StaticResource NeonButton}"
                     Margin="0,0,8,0"
                     Command="{Binding UseAllZonesCommand}"
                     Content="Use all lit zones"
                     Visibility="{Binding AllSelected, Converter={StaticResource InverseBoolToVisibility}}" />
-                <ui:Button Command="{Binding RefreshCommand}" Content="Refresh" Icon="{ui:SymbolIcon ArrowClockwise24}" />
+                <ui:Button Style="{StaticResource NeonButton}" Command="{Binding RefreshCommand}" Content="Refresh" Icon="{ui:SymbolIcon ArrowClockwise24}" />
             </StackPanel>
         </Grid>
         <ui:TextBlock
@@ -47,7 +46,7 @@
         <ItemsControl ItemsSource="{Binding Devices}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:DeviceItem}">
-                    <ui:Card Margin="0,0,0,12" Padding="20,16">
+                    <ui:Card Style="{StaticResource NeonCard}" Margin="0,0,0,12" Padding="20,16">
                         <StackPanel>
                             <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
                                 <ui:TextBlock Style="{StaticResource CardTitle}" Text="{Binding Name}" />
@@ -74,6 +73,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <CheckBox
+                                                Style="{StaticResource NeonCheckBox}"
                                                 VerticalAlignment="Center"
                                                 Content="{Binding Name}"
                                                 IsChecked="{Binding Selected}"
@@ -97,7 +97,7 @@
                                                     Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}"
                                                     Value="{Binding Leds, Mode=OneTime}" />
                                                 <ui:TextBlock Margin="8,0,12,0" VerticalAlignment="Center" Text="LEDs" />
-                                                <ui:Button
+                                                <ui:Button Style="{StaticResource NeonButton}"
                                                     MinWidth="64"
                                                     Appearance="Primary"
                                                     Command="{Binding SaveCommand}"
@@ -122,7 +122,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <ui:Card Margin="0,8,0,0" Padding="16,12">
+        <ui:Card Style="{StaticResource NeonCard}" Margin="0,8,0,0" Padding="16,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -135,7 +135,7 @@
                     VerticalAlignment="Center"
                     Style="{StaticResource Hint}"
                     Text="Missing RAM or some motherboard lighting? Those need the free PawnIO driver, with OpenRGB running as administrator." />
-                <ui:Button
+                <ui:Button Style="{StaticResource NeonButton}"
                     Grid.Column="2"
                     Margin="12,0,0,0"
                     Command="{Binding OpenPawnIoCommand}"
@@ -145,7 +145,7 @@
         </ui:Card>
 
         <!-- Missing device: a report of hardware ids the user can send, so support can be added -->
-        <ui:Card Margin="0,8,0,0" Padding="16,12">
+        <ui:Card Style="{StaticResource NeonCard}" Margin="0,8,0,0" Padding="16,12">
             <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -159,7 +159,7 @@
                         VerticalAlignment="Center"
                         Style="{StaticResource Hint}"
                         Text="Device not listed? Create a report of your hardware's model ids (no serial numbers) and send it to us, so support can be added." />
-                    <ui:Button
+                    <ui:Button Style="{StaticResource NeonButton}"
                         Grid.Column="2"
                         Margin="12,0,0,0"
                         Command="{Binding CreateReportCommand}"
@@ -184,12 +184,12 @@
                         TextWrapping="NoWrap"
                         VerticalScrollBarVisibility="Auto" />
                     <StackPanel Margin="0,10,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
-                        <ui:Button
+                        <ui:Button Style="{StaticResource NeonButton}"
                             Margin="0,0,8,0"
                             Command="{Binding CopyReportCommand}"
                             Content="Copy"
                             Icon="{ui:SymbolIcon Copy24}" />
-                        <ui:Button
+                        <ui:Button Style="{StaticResource NeonButton}"
                             Appearance="Primary"
                             Command="{Binding ReportOnGitHubCommand}"
                             Content="Report on GitHub"
@@ -199,4 +199,4 @@
             </StackPanel>
         </ui:Card>
     </StackPanel>
-</Page>
+</UserControl>

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Fonts\*.ttf" />
     <!-- Compiled as a page so WPF doesn't generate a Main that would skip Program.Main -->
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />

@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ArgbSync.App.Services;
 using ArgbSync.Core.Lighting;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -29,7 +31,7 @@ public sealed partial class DashboardViewModel
 {
     public const int MaxSavedColors = 8;
 
-    /// <summary>Wait this long after the last change before writing settings, so dragging the wheel doesn't hit the disk.</summary>
+    /// <summary>Wait this long after the last change before writing settings, so dragging a slider doesn't hit the disk.</summary>
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
 
     public static IReadOnlyList<ColorSwatch> Presets { get; } =
@@ -45,7 +47,10 @@ public sealed partial class DashboardViewModel
         new("White", new(0, 1)),
     ];
 
+    private const double AccentDegreesPerSecond = 24;
+
     private DispatcherTimer _saveTimer = null!;
+    private int _accentTick;
     private bool _loadingLighting;
 
     public ObservableCollection<ColorSwatch> SavedColors { get; } = [];
@@ -92,7 +97,7 @@ public sealed partial class DashboardViewModel
 
     public string ColorHint => Mode switch
     {
-        LightingMode.Static or LightingMode.Breathing => "Drag on the wheel, or pick a swatch. The middle of the wheel is white.",
+        LightingMode.Static or LightingMode.Breathing => "Drag the color bar, pick a swatch, or type a hex code.",
         _ => "Rainbow modes use every color. Whiteness still softens them toward pastel."
     };
 
@@ -144,6 +149,7 @@ public sealed partial class DashboardViewModel
         Speed = current.Speed;
         _loadingLighting = false;
         ShowHex();
+        UpdateAccent();
 
         foreach (var choice in _services.Settings.Get(s => s.SavedColors.ToList()))
             SavedColors.Add(ToSavedSwatch(choice));
@@ -170,9 +176,37 @@ public sealed partial class DashboardViewModel
         if (_loadingLighting) return;
         _services.Engine.SetLighting(CurrentOptions);
         ShowHex();
+        UpdateAccent();
 
         _saveTimer.Stop();
         _saveTimer.Start();
+    }
+
+    /// <summary>Colors the app like the lights.</summary>
+    private void UpdateAccent()
+    {
+        if (UsesColor) NeonTheme.Current.SetColor(ColorMath.ToRgb(CurrentChoice));
+    }
+
+    /// <summary>
+    /// In the modes that pick their own colors, the app's accent moves along. Slower than the lights:
+    /// buttons and text flashing through the rainbow would be hard to read.
+    /// </summary>
+    private void DriftAccent()
+    {
+        if (UsesColor || ++_accentTick % 4 != 0 || Application.Current?.MainWindow is not { IsVisible: true }) return;
+        if (!IsAmbience)
+        {
+            var hue = Environment.TickCount64 / 1000.0 * AccentDegreesPerSecond;
+            NeonTheme.Current.SetColor(ColorMath.FromHsv(hue, 1 - Whiteness, 1), settled: false);
+            return;
+        }
+
+        Span<RgbColor> screen = stackalloc RgbColor[1];
+        _services.Engine.PreviewColors(screen);
+        // Black means there is no screen color yet: keep the last one
+        if (screen[0] is not { R: 0, G: 0, B: 0 })
+            NeonTheme.Current.SetColor(AccentPalette.Mix(NeonTheme.Current.Color, screen[0], 0.25), settled: false);
     }
 
     private void ShowHex()
