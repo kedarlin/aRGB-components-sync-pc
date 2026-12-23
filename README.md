@@ -11,21 +11,22 @@ Make your PC's RGB lighting pulse to the music, from one native Windows app. It 
 
 ![A dark desk with a monitor running aRGB Sync and a glass-sided PC beside it: the fans, cooler, graphics card, keyboard and mouse all glow in the purple picked in the app](docs/images/pc-setup.jpg)
 
-![The aRGB Sync dashboard: color wheel, effects, brightness and music sync](docs/images/dashboard.png)
+![The aRGB Sync dashboard: a neon city that moves with the music, above the effects, color, brightness and music sync controls](docs/images/dashboard.png)
 
 ## Features
 
-- **Any color**: pick it on a color wheel (the middle is white, the edge is pure color), from preset swatches, or by typing a hex code like `#FF8800`. Save up to 8 favorites to your own palette.
+- **Any color**: drag the color bar and make it whiter with a slider, pick a preset swatch, or type a hex code like `#FF8800`. Save up to 8 favorites to your own palette.
 - **Effects**: Static, Breathing, Rainbow cycle (all lights move through the rainbow together) and Rainbow wave (one rainbow that flows across all your lights, from the fans and strips into the graphics card), with a speed setting for the moving ones.
 - **Music sync**: listens to whatever your PC is playing and pulses your lights on the bass (kick drums, basslines). It works on top of any effect, so a rainbow wave can pulse to the beat too. Quiet and loud songs both use the full brightness range. Switching between speakers and headphones keeps working.
-- **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, the slider sets how bright the beats get.
+- **A city that plays your music**: the dashboard shows a neon skyline whose buildings are the music's levels, in the colors your lights show. Move the mouse over it or click it to play with it. It stops drawing when the window is hidden or minimized.
+- **Brightness in steps**: Off, 25, 50, 75 and 100%. With music sync on, it sets how bright the beats get.
 - **Light on your PC**: animations run at 30 fps by default, which looks smooth and uses about half the processor time. Switch to 60 fps in Settings → Performance.
 - **Works with your hardware, not one board**: lists every RGB device OpenRGB finds. Choose which lights to control, and set how many LEDs are on each addressable (ARGB) header.
 - **Graphics cards OpenRGB doesn't list yet (experimental)**: turn on Settings → *Find unlisted graphics cards* to light ASUS NVIDIA cards that OpenRGB doesn't recognize yet, such as new models. The app first checks the card's lighting chip by only reading from it, and controls it only if the check passes.
 - **"My device isn't listed" report**: on the Devices page, one click gathers your hardware's model ids (no serial numbers) for a GitHub issue, so support can be added.
 - **Handles vendor RGB software**: detects programs that fight for the same lights (MSI Mystic Light, ASUS Armoury Crate / Aura, Corsair iCUE, Logitech G HUB, NZXT CAM, Gigabyte RGB Fusion, SignalRGB) and offers to pause them.
 - **Runs in the background**: closing the window keeps your lights going from the tray, and it can start with Windows.
-- **Dark, light or your Windows theme**, with the Windows 11 look.
+- **Dark, light or your Windows theme**, with an accent that follows the color of your lights.
 - **Nothing else to install**: OpenRGB and the .NET runtime are bundled. If you already run OpenRGB, the app uses yours instead.
 - **Updates itself** from GitHub Releases (Settings → Check for updates).
 
@@ -47,7 +48,7 @@ To uninstall, use **Settings → Apps → Installed apps → aRGB Sync** in Wind
 3. Tick the zones you want to control. By default, every zone with LEDs is used.
 4. Back on the **Dashboard**, pick an effect and a color, set the brightness, and turn on **Music sync** if you want the lights to follow the music.
 
-For video, select **Ambience**, then choose **Select video area** and drag around the picture to exclude browser controls and sidebars. Keep that area visible and select it again if you move or resize the player. The selection lasts until you quit the app or choose **Use active window**. Turn on **Music sync** to pulse the captured colors with the beat.
+For video, select **Ambience**, then choose **Select video area** and drag around the picture to exclude browser controls and sidebars. Keep that area visible and select it again if you move or resize the player. The selection lasts until you quit the app or choose **Use active window**. The lights take the color that stands out most, even when a duller one fills more of the picture. They dim in dark scenes and go off when the picture is almost entirely black. Turn on **Music sync** to pulse the captured colors with the beat.
 
 ### If a yellow banner appears
 
@@ -119,10 +120,12 @@ aRGB Sync (one process)
  ├─ RgbController    talks to OpenRGB over its SDK (OpenRGB.NET): devices, zones, LED counts, colors
  ├─ LightingEngine   one loop (30 or 60 fps) that owns the lights: renders the chosen effect (Effects),
  │                   scaled by brightness and, in music sync, by the beat pulse
- │    └─ LoopbackCapture + BassAnalyzer   system audio (NAudio, WASAPI loopback) → FFT → bass pulse
+ │    └─ LoopbackCapture + BassAnalyzer   system audio (NAudio, WASAPI loopback) → FFT → bass pulse,
+ │                                        and levels for the skyline (SpectrumAnalyzer)
  ├─ DirectGpuLights  experimental: drives graphics cards OpenRGB doesn't list yet (ASUS Aura chip,
  │                   over the NVIDIA driver's I2C access), after a read-only identity check
  ├─ VendorSoftwareService   finds and pauses vendor RGB software
+ ├─ SkylineRenderer  draws the dashboard's city into a bitmap; it only reads from LightingEngine
  └─ WPF window (WPF-UI) + tray icon
 ```
 
@@ -133,6 +136,7 @@ src/
   ArgbSync.Core/        Everything that isn't UI
     Audio/              Loopback capture, FFT, bass analysis
     Lighting/           The lighting loop, effects and color math
+    Visuals/            The skyline on the dashboard
     Diagnostics/        The "my device isn't listed" hardware report
     Gpu/                Experimental direct graphics card lighting
     OpenRgb/            OpenRGB connection, device list, bundled-OpenRGB startup

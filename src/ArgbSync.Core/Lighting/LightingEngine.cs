@@ -39,6 +39,10 @@ public sealed class LightingEngine : IDisposable
     private volatile bool _ambienceUnavailable;
     private volatile AmbienceRegion? _ambienceRegion;
     private volatile bool _connected;
+    private readonly Lock _bandsGate = new();
+    private readonly float[] _bands = new float[SpectrumAnalyzer.BandCount];
+    private readonly Stopwatch _clock = new(); // what the effects animate by; the UI reads it to show the same frame
+    private volatile object? _ambientColor; // a boxed Color, or null while there is no screen frame
     private long _level; // double bits, read by the UI thread
     private long _retryAt; // Stopwatch timestamp before which painting is paused after an error
 
@@ -70,6 +74,25 @@ public sealed class LightingEngine : IDisposable
 
     /// <summary>The current beat pulse, 0-1, for the level meter.</summary>
     public double Level => BitConverter.Int64BitsToDouble(Interlocked.Read(ref _level));
+
+    /// <summary>Copies the music's current levels, low notes first, for the visualizer. All 0 with music sync off.</summary>
+    /// <param name="bands">Room for <see cref="SpectrumAnalyzer.BandCount"/> levels.</param>
+    public void CopyBands(Span<float> bands)
+    {
+        lock (_bandsGate) _bands.CopyTo(bands);
+    }
+
+    /// <summary>
+    /// Fills in the colors the lights show right now as if they were one strip this long, at full
+    /// brightness and without the beat, so the window can match the PC. Black while Ambience has no frame.
+    /// </summary>
+    public void PreviewColors(Span<Color> leds)
+    {
+        var ambience = _ambientColor as Color?;
+        // Ambience dims with the scene. The app's own buttons shouldn't, so they get the color at full strength
+        if (ambience is { } c && Math.Max(c.R, Math.Max(c.G, c.B)) is > 8 and var peak) ambience = ColorMath.Scale(c, 255.0 / peak);
+        Effects.Render(_options, _clock.Elapsed.TotalSeconds, new ZoneSlot(0, leds.Length, leds.Length), leds, 1, ambience);
+    }
 
     /// <summary>Why the lights can't be driven right now (OpenRGB or zone setup), or null.</summary>
     public string? Error => _error;
@@ -116,7 +139,7 @@ public sealed class LightingEngine : IDisposable
     public static int SupportedFrameRate(int framesPerSecond) => framesPerSecond >= 60 ? 60 : 30;
 
     /// <summary>
-    /// Changes mode, color or speed from the next frame. Not saved here: the color wheel sends
+    /// Changes mode, color or speed from the next frame. Not saved here: the color bar sends
     /// many changes per second while dragging, so callers save once the user settles.
     /// </summary>
     public void SetLighting(LightingOptions options) => _options = options with { Color = options.Color.Normalized() };
@@ -218,7 +241,8 @@ public sealed class LightingEngine : IDisposable
             using var ambience = new ScreenAmbience(() => _options.Mode == LightingMode.Ambience, () => _ambienceRegion);
             Color? ambientColor = null;
             TimeSpan? missingFrameSince = null;
-            var clock = Stopwatch.StartNew();
+            var clock = _clock;
+            clock.Start();
             var last = clock.Elapsed;
             var next = last;
 
@@ -236,10 +260,12 @@ public sealed class LightingEngine : IDisposable
                     _analyzer.Process(samples, _ring.SampleRate, sinceAudio, frameTime);
                     intensity *= _analyzer.Value;
                     SetLevel(_analyzer.Level);
+                    lock (_bandsGate) _analyzer.Spectrum.Bands.CopyTo(_bands);
                 }
                 else
                 {
                     SetLevel(0);
+                    lock (_bandsGate) Array.Clear(_bands);
                 }
 
                 var options = _options;
@@ -255,6 +281,8 @@ public sealed class LightingEngine : IDisposable
                     ambientColor = null;
                     missingFrameSince = null;
                 }
+
+                _ambientColor = ambientColor;
 
                 var unavailable = missingFrameSince is { } since && now - since >= TimeSpan.FromMilliseconds(500);
                 if (_ambienceUnavailable != unavailable)

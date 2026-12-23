@@ -13,6 +13,12 @@ The experimental graphics card lighting (`src/ArgbSync.Core/Gpu`) is written for
 lighting chip's register map, its identity test and the NVIDIA I2C request layout come from OpenRGB's
 ENE SMBus and NvAPI support (GPL-2.0-or-later, Copyright the OpenRGB contributors).
 
+## Chakra Petch font
+
+- Built into the app unmodified (Regular, Medium, SemiBold and Bold), Copyright 2018 The Chakra Petch Project Authors.
+- License: SIL Open Font License 1.1; full text in `ChakraPetch-OFL.txt`.
+- Source: https://github.com/m4rc1e/Chakra-Petch
+
 ## Libraries built into the app
 
 | Library | Used for | License |

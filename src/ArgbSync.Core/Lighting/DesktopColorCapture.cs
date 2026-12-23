@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using OpenRGB.NET;
 
@@ -12,9 +13,15 @@ internal sealed class DesktopColorCapture : IDisposable
     // it makes each copy slower and can make the mouse cursor flicker.
     private const int CopyScreen = 0x00CC0020;
     private const int ColorOnColor = 3;
+    private static readonly TimeSpan CoveredCheckInterval = TimeSpan.FromMilliseconds(200);
     private const uint DefaultToPrimary = 1;
     private const uint DefaultToNearest = 2;
 
+    private readonly VibrantColorPicker _picker = new();
+    private long _lastPick = Stopwatch.GetTimestamp();
+    private readonly bool[] _covered = new bool[SampleWidth * SampleHeight];
+    private bool _anyCovered;
+    private long _coveredCheckedAt;
     private nint _memoryDc;
     private nint _bitmap;
     private nint _originalBitmap;
@@ -34,9 +41,9 @@ internal sealed class DesktopColorCapture : IDisposable
             // In automatic mode, cut back the browser chrome and outer player controls.
             var insetX = region is null ? source.Width / 10 : 0;
             var insetY = region is null ? source.Height / 10 : 0;
-            if (!StretchBlt(_memoryDc, 0, 0, SampleWidth, SampleHeight, screen,
-                    source.Left + insetX, source.Top + insetY, source.Width - 2 * insetX,
-                    source.Height - 2 * insetY, CopyScreen) || !GdiFlush())
+            int left = source.Left + insetX, top = source.Top + insetY;
+            int width = source.Width - 2 * insetX, height = source.Height - 2 * insetY;
+            if (!StretchBlt(_memoryDc, 0, 0, SampleWidth, SampleHeight, screen, left, top, width, height, CopyScreen) || !GdiFlush())
             {
                 Dispose();
                 return null;
@@ -49,7 +56,16 @@ internal sealed class DesktopColorCapture : IDisposable
                 var pixel = pixelValues[i]; // A 32-bit BI_RGB bitmap stores blue, green, red, then padding.
                 colors[i] = new Color((byte)(pixel >> 16), (byte)(pixel >> 8), (byte)pixel);
             }
-            return ScreenAmbience.DominantColor(colors);
+
+            var now = Stopwatch.GetTimestamp();
+            if (_coveredCheckedAt == 0 || Stopwatch.GetElapsedTime(_coveredCheckedAt, now) >= CoveredCheckInterval)
+            {
+                _coveredCheckedAt = now;
+                _anyCovered = OwnWindows.FindCovered(left, top, width, height, SampleWidth, SampleHeight, _covered);
+            }
+            var elapsed = Stopwatch.GetElapsedTime(_lastPick, now);
+            _lastPick = now;
+            return _picker.Next(colors, SampleWidth, (float)elapsed.TotalSeconds, _anyCovered ? _covered : default);
         }
         finally
         {
@@ -101,7 +117,7 @@ internal sealed class DesktopColorCapture : IDisposable
 
     private static Rect GetActiveSource()
     {
-        var window = GetForegroundWindow();
+        var window = OwnWindows.SkipOwn(GetForegroundWindow());
         var monitor = MonitorFromWindow(window, window == 0 ? DefaultToPrimary : DefaultToNearest);
         var info = new MonitorInfo { Size = (uint)Marshal.SizeOf<MonitorInfo>() };
         if (monitor == 0 || !GetMonitorInfo(monitor, ref info)) return default;
@@ -136,13 +152,13 @@ internal sealed class DesktopColorCapture : IDisposable
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Point
+    internal struct Point
     {
         public int X, Y;
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Rect
+    internal struct Rect
     {
         public int Left, Top, Right, Bottom;
         public readonly int Width => Right - Left;

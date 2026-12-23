@@ -67,51 +67,5 @@ internal sealed class ScreenAmbience : IDisposable
         _thread.Join(TimeSpan.FromMilliseconds(150));
     }
 
-    internal static Color? DominantColor(ReadOnlySpan<Color> pixels)
-    {
-        if (pixels.IsEmpty) return null;
-
-        // Vote by hue. Capping individual votes keeps small, saturated overlays from dominating.
-        Span<(int Weight, int Red, int Green, int Blue)> hues = stackalloc (int, int, int, int)[12];
-        hues.Clear();
-        int red = 0, green = 0, blue = 0, visible = 0;
-        foreach (var pixel in pixels)
-        {
-            red += pixel.R;
-            green += pixel.G;
-            blue += pixel.B;
-            var max = Math.Max(pixel.R, Math.Max(pixel.G, pixel.B));
-            if (max >= 12) visible++;
-            var weight = Math.Min(80, max - Math.Min(pixel.R, Math.Min(pixel.G, pixel.B)));
-            if (weight < 12) continue;
-
-            var hue = ColorMath.ToChoice(pixel).Hue;
-            ref var bin = ref hues[(int)((hue + 15) / 30) % hues.Length];
-            bin.Weight += weight;
-            bin.Red += pixel.R * weight;
-            bin.Green += pixel.G * weight;
-            bin.Blue += pixel.B * weight;
-        }
-
-        var best = (Weight: 0, Red: 0, Green: 0, Blue: 0);
-        for (var i = 0; i < hues.Length; i++)
-        {
-            var left = hues[(i + hues.Length - 1) % hues.Length];
-            var center = hues[i];
-            var right = hues[(i + 1) % hues.Length];
-            var weight = left.Weight + center.Weight + right.Weight;
-            if (weight <= best.Weight) continue;
-            best = (weight, left.Red + center.Red + right.Red, left.Green + center.Green + right.Green,
-                left.Blue + center.Blue + right.Blue);
-        }
-
-        return best.Weight > 0 && best.Weight >= visible * 12
-            ? Average(best.Red, best.Green, best.Blue, best.Weight)
-            : Average(red, green, blue, pixels.Length);
-    }
-
-    private static Color Average(int red, int green, int blue, int weight) =>
-        new((byte)(red / weight), (byte)(green / weight), (byte)(blue / weight));
-
     private sealed record Sample(Color Color, long StartedAt);
 }
