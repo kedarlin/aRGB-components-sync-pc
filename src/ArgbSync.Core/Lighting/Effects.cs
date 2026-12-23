@@ -23,8 +23,9 @@ public static class Effects
                 {
                     var color = ambience ?? new Color(0, 0, 0);
                     var peak = Math.Max(color.R, Math.Max(color.G, color.B));
-                    // The screen supplies the color. The brightness slider and music sync supply its intensity.
-                    leds.Fill(peak > 8 ? ColorMath.Scale(color, intensity * 255 / peak) : new Color(0, 0, 0));
+                    // The screen supplies the color, dimmed when little of it is lit (VibrantColorPicker).
+                    // The brightness slider and music sync scale that.
+                    leds.Fill(peak > 8 ? ColorMath.Scale(color, intensity) : new Color(0, 0, 0));
                     break;
                 }
             case LightingMode.Breathing:

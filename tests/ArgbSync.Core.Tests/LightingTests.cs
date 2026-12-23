@@ -56,7 +56,7 @@ public class EffectsTests
     [InlineData(0, 0, 0)]
     public void Ambience_applies_the_same_requested_intensity_in_each_zone(double intensity, byte peak, byte secondary)
     {
-        var sceneColor = new Color(0, 60, 12);
+        var sceneColor = new Color(0, 255, 51);
         var first = new Color[1];
         var last = new Color[1];
         Effects.Render(Options(LightingMode.Ambience), 0, new ZoneSlot(0, 1, 2), first, intensity, sceneColor);

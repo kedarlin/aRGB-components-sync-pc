@@ -73,10 +73,10 @@ public class VibrantColorPickerTests
             return color;
         }
 
-        Assert.True(Show(4).R > 200);  // 87% black: still on
+        Assert.True(Show(4).R > 50);   // 87% black: still on, dimly
         Assert.True(Show(2).R <= 8);   // 93%: off
         Assert.True(Show(4).R <= 8);   // back to 87%: stays off
-        Assert.True(Show(7).R > 200);  // 77%: on again
+        Assert.True(Show(7).R > 100);  // 77%: on again, brighter
     }
 
     [Fact]
@@ -105,11 +105,53 @@ public class VibrantColorPickerTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(100)]
-    [InlineData(255)]
-    public void A_scene_without_color_keeps_its_grey(byte level) =>
-        Assert.Equal(new Color(level, level, level), Pick(Scene(new Color(level, level, level))));
+    [InlineData(0, 0)]
+    [InlineData(100, 255)]
+    [InlineData(255, 255)]
+    public void A_scene_without_color_gives_white_and_black_gives_nothing(byte grey, byte lights) =>
+        Assert.Equal(new Color(lights, lights, lights), Pick(Scene(new Color(grey, grey, grey))));
+
+    /// <summary>A dark hall under faint blue haze, with a few small green and yellow windows.</summary>
+    private static Color[] DarkHall()
+    {
+        var scene = Scene(new Color(20, 28, 36), new Color(90, 110, 25), 14, 8, 4, 8);
+        for (var row = 6; row < 12; row++) scene.AsSpan(row * Width + 28, 3).Fill(new Color(50, 120, 40));
+        return scene;
+    }
+
+    [Fact]
+    public void Small_windows_beat_the_haze_in_a_dark_scene()
+    {
+        var color = Pick(DarkHall());
+        Assert.True(color.G >= color.R && color.G > color.B * 2, $"{color.R},{color.G},{color.B}");
+    }
+
+    [Fact]
+    public void A_cut_to_black_turns_the_lights_off_quickly()
+    {
+        var picker = new VibrantColorPicker();
+        picker.Next(Scene(Red), Width, Frame);
+        var color = default(Color);
+        for (var i = 0; i < 8; i++) color = picker.Next(Scene(new Color(0, 0, 0)), Width, Frame); // 0.27 s
+        Assert.True(color.R <= 8, $"still at {color.R}");
+    }
+
+    [Fact]
+    public void Lights_fade_up_dimly_when_a_dark_scene_appears()
+    {
+        var picker = new VibrantColorPicker();
+        picker.Next(Scene(new Color(0, 0, 0)), Width, Frame);
+        var previous = 0;
+        for (var i = 0; i < 60; i++)
+        {
+            var color = picker.Next(DarkHall(), Width, Frame);
+            var peak = Math.Max((int)color.R, Math.Max((int)color.G, (int)color.B));
+            Assert.True(peak - previous < 20, $"jumped from {previous} to {peak}");
+            Assert.True(peak < 100, $"{peak} is too bright for a dark hall");
+            previous = peak;
+        }
+        Assert.True(previous > 40, $"only {previous}");
+    }
 
     [Fact]
     public void Two_equally_strong_colors_do_not_flicker()

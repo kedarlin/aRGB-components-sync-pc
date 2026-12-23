@@ -86,8 +86,13 @@ public sealed class LightingEngine : IDisposable
     /// Fills in the colors the lights show right now as if they were one strip this long, at full
     /// brightness and without the beat, so the window can match the PC. Black while Ambience has no frame.
     /// </summary>
-    public void PreviewColors(Span<Color> leds) =>
-        Effects.Render(_options, _clock.Elapsed.TotalSeconds, new ZoneSlot(0, leds.Length, leds.Length), leds, 1, _ambientColor as Color?);
+    public void PreviewColors(Span<Color> leds)
+    {
+        var ambience = _ambientColor as Color?;
+        // Ambience dims with the scene. The app's own buttons shouldn't, so they get the color at full strength
+        if (ambience is { } c && Math.Max(c.R, Math.Max(c.G, c.B)) is > 8 and var peak) ambience = ColorMath.Scale(c, 255.0 / peak);
+        Effects.Render(_options, _clock.Elapsed.TotalSeconds, new ZoneSlot(0, leds.Length, leds.Length), leds, 1, ambience);
+    }
 
     /// <summary>Why the lights can't be driven right now (OpenRGB or zone setup), or null.</summary>
     public string? Error => _error;
